@@ -6,14 +6,6 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-/**
- * <p>
- *  统一结果返回值处理器
- * </p>
- *
- * @author yang
- * @since 2022-12-22
- */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
