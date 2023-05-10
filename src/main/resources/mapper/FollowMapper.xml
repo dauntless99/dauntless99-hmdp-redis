@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yang.mapper.FollowMapper">
+
+<select id="selectAll" resultType="com.yang.entity.Follow">
+    select * from tb_follow where follow_user_id = #{id};
+    </select>
+
+<delete id="deleteFollow">
+    delete from tb_follow where user_id = #{userId} and follow_user_id = #{followUserId};
+    </delete>
+
+<select id="findCount" resultType="java.lang.Integer">
+    select COUNT(*) from tb_follow where user_id = #{userId} and follow_user_id = #{followUserId};
+    </select>
+</mapper>

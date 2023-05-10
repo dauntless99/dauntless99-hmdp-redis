@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yang.mapper.BlogMapper">
+
+<update id="setLikeds">
+    update tb_blog set liked = liked+#{like} where id = #{id};
+    </update>
+
+<select id="pageFindAll" resultType="com.yang.entity.Blog">
+    select * from tb_blog order by liked desc limit #{current},#{pageSize};
+    </select>
+</mapper>
