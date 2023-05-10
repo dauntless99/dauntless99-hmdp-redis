@@ -3,9 +3,11 @@ package com.yang.controller;
 
 import com.yang.dto.LoginFormDTO;
 import com.yang.dto.Result;
+import com.yang.dto.UserDTO;
 import com.yang.entity.UserInfo;
 import com.yang.service.IUserInfoService;
 import com.yang.service.IUserService;
+import com.yang.utils.UserHolder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,39 +34,47 @@ public class UserController {
     private IUserInfoService userInfoService;
 
     /**
-     * 发送手机验证码
+     * 发送短信验证码
+     * @param phone 手机号
+     * @param session session信息
+     * @return 发送的验证码
      */
     @PostMapping("code")
     public Result sendCode(@RequestParam("phone") String phone, HttpSession session) {
-        // TODO 发送短信验证码并保存验证码
-        return Result.fail("功能未完成");
+        return userService.sendCode(phone,session);
     }
 
     /**
-     * 登录功能
-     * @param loginForm 登录参数，包含手机号、验证码；或者手机号、密码
+     * 用户登录功能
+     * @param loginForm 封装号的短信验证码等信息
+     * @param session session信息
+     * @return 返回创建的token信息
      */
     @PostMapping("/login")
     public Result login(@RequestBody LoginFormDTO loginForm, HttpSession session){
-        // TODO 实现登录功能
-        return Result.fail("功能未完成");
+        return userService.login(loginForm,session);
     }
 
     /**
-     * 登出功能
-     * @return 无
+     * 用户登出功能
+     * @return 推出结果
      */
     @PostMapping("/logout")
     public Result logout(){
-        // TODO 实现登出功能
-        return Result.fail("功能未完成");
+        UserHolder.removeUser();
+        return Result.ok();
     }
 
+    /**
+     * 返回自己的信息
+     * @return 信息
+     */
     @GetMapping("/me")
     public Result me(){
-        // TODO 获取当前登录的用户并返回
-        return Result.fail("功能未完成");
+        UserDTO user = UserHolder.getUser();
+        return Result.ok(user);
     }
+
 
     @GetMapping("/info/{id}")
     public Result info(@PathVariable("id") Long userId){

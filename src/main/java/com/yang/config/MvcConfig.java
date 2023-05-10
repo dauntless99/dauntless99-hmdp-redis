@@ -16,7 +16,10 @@ import javax.annotation.Resource;
 public class MvcConfig implements WebMvcConfigurer {
     @Resource
     private StringRedisTemplate stringRedisTemplate;
-    //添加拦截器
+
+    /**
+     * 添加拦截器
+     */
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         //第二个拦截器，用于判断用户是否登录，拦截一些没登陆无法使用的请求
