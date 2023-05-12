@@ -2,7 +2,10 @@ package com.yang.utils;
 
 import cn.hutool.core.util.StrUtil;
 
-
+/**
+ * 生成随机验证码工具类
+ * @author Admin
+ */
 public class RegexUtils {
     /**
      * 是否是无效手机格式

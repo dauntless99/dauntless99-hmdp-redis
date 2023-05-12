@@ -1,6 +1,7 @@
 package com.yang.service.impl;
 
 
+import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.yang.dto.Result;
@@ -16,7 +17,7 @@ import javax.annotation.Resource;
 
 import java.util.concurrent.TimeUnit;
 
-import static com.yang.utils.RedisConstants.CACHE_SHOP_KEY;
+import static com.yang.utils.RedisConstants.*;
 
 /**
  * <p>
@@ -32,29 +33,32 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
+
+
     @Override
     public Result queryShopById(Long id) {
-        //1.从redis查询商铺数据
-        String key = CACHE_SHOP_KEY + id;
+        //1.拿到店铺id拼接key
+        String shopKey = CACHE_SHOP_KEY + id;
 
-        //2.判断是否命中，命中直接返回
-        String shopJson = stringRedisTemplate.opsForValue().get(key);
+        //2.查询redis
+        String shopJson = stringRedisTemplate.opsForValue().get(shopKey);
 
+        //3.缓存命中，直接返回
         if (StrUtil.isNotBlank(shopJson)){
-            Shop shop = JSONUtil.toBean(shopJson, Shop.class);
+            Shop shop = BeanUtil.toBean(shopJson, Shop.class);
             return Result.ok(shop);
         }
-
-        //3.不存在，查询数据库
+        //4.没命中，查询数据库
         Shop shop = getById(id);
 
-        //4.数据库不存在，返回错误信息
+        //5.数据库为空，返回错误信息，并且写入到redis
         if (shop == null){
-            return Result.fail("店铺数据不存在！");
+            stringRedisTemplate.opsForValue().set(shopKey,"",CACHE_NULL_TTL,TimeUnit.MINUTES);
+            return Result.fail("店铺不存在");
         }
 
-        //5，存在，返回并且写入redis
-        stringRedisTemplate.opsForValue().set(key,JSONUtil.toJsonStr(shop),30L, TimeUnit.MINUTES);
+        //6.命中数据库，写入redis，并且返回
+        stringRedisTemplate.opsForValue().set(shopKey,JSONUtil.toJsonStr(shop),CACHE_SHOP_TTL,TimeUnit.MINUTES);
 
         return Result.ok(shop);
     }
@@ -75,3 +79,29 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         return Result.ok();
     }
 }
+//    @Override
+//    public Result queryShopById(Long id) {
+//        //1.从redis查询商铺数据
+//        String key = CACHE_SHOP_KEY + id;
+//
+//        //2.判断是否命中，命中直接返回
+//        String shopJson = stringRedisTemplate.opsForValue().get(key);
+//
+//        if (StrUtil.isNotBlank(shopJson)){
+//            Shop shop = JSONUtil.toBean(shopJson, Shop.class);
+//            return Result.ok(shop);
+//        }
+//
+//        //3.不存在，查询数据库
+//        Shop shop = getById(id);
+//
+//        //4.数据库不存在，返回错误信息
+//        if (shop == null){
+//            return Result.fail("店铺数据不存在！");
+//        }
+//
+//        //5，存在，返回并且写入redis
+//        stringRedisTemplate.opsForValue().set(key,JSONUtil.toJsonStr(shop),30L, TimeUnit.MINUTES);
+//
+//        return Result.ok(shop);
+//    }

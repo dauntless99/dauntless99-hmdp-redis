@@ -11,7 +11,4 @@ public class HmDianPingApplication {
     public static void main(String[] args) {
         SpringApplication.run(HmDianPingApplication.class, args);
     }
-
-    //我在dev里面修改了
-
 }

@@ -1,6 +1,10 @@
 package com.yang.utils;
 
 
+/**
+ * 校验手机号密码格式工具类
+ * @author yang
+ */
 public abstract class RegexPatterns {
     /**
      * 手机号正则

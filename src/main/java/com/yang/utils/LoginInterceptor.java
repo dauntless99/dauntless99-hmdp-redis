@@ -5,6 +5,12 @@ import org.springframework.web.servlet.HandlerInterceptor;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+/**
+ * 第二个登录拦截器，查看UserHolder里面是否有用户
+ * 存在：放行
+ * 不存在：拦截
+ * @author Admin
+ */
 public class LoginInterceptor implements HandlerInterceptor {
 
     @Override

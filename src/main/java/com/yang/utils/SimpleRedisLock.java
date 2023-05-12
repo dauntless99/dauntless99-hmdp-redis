@@ -8,6 +8,10 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
 import java.util.Collections;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * 基于redis实现的分布式锁
+ * @author Admin
+ */
 public class SimpleRedisLock implements ILock {
 
     private final String name;

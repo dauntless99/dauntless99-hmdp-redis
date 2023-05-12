@@ -2,6 +2,10 @@ package com.yang.utils;
 
 import com.yang.dto.UserDTO;
 
+/**
+ * 存储用户线程
+ * @author yang
+ */
 public class UserHolder {
     private static final ThreadLocal<UserDTO> tl = new ThreadLocal<>();
 

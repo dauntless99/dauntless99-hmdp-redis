@@ -12,6 +12,7 @@ import java.time.format.DateTimeFormatter;
  * 优点：唯一性，高可用，递增性，安全性，高性能
  * 拼接模式是 符号位+时间戳+序列号 = 唯一id
  *
+ * @author yang
  */
 @Component
 public class RedisIdWorker {
