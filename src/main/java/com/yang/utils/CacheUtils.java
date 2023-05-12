@@ -18,6 +18,10 @@ import java.util.function.Function;
 import static com.yang.utils.RedisConstants.CACHE_NULL_TTL;
 import static com.yang.utils.RedisConstants.LOCK_SHOP_KEY;
 
+/**
+ * 缓存工具类
+ * @author Admin
+ */
 @Slf4j
 @Component
 public class CacheUtils {
