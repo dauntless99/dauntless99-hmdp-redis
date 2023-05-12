@@ -8,10 +8,10 @@ import com.yang.mapper.VoucherOrderMapper;
 import com.yang.service.ISeckillVoucherService;
 import com.yang.service.IVoucherOrderService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.yang.service.IVoucherService;
 import com.yang.utils.RedisIdWorker;
 import com.yang.utils.UserHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
@@ -33,6 +33,10 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
     private SeckillVoucherMapper seckillVoucherMapper;
     @Resource
     private RedisIdWorker redisIdWorker;
+    @Resource
+    private VoucherOrderMapper voucherOrderMapper;
+    @Resource
+    private VoucherOrderServiceImpl voucherOrderServiceImpl;
 
     @Override
     public Result seckillVoucher(Long voucherId) {
@@ -57,9 +61,25 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
             return Result.fail("库存不足");
         }
 
-        //6.库存充足，扣减库存
-        boolean success = seckillVoucherMapper.updateStock(voucherId);
+        //6.库存充足，执行，判断资格，扣减库存，创建订单
+        Long userId = UserHolder.getUser().getId();
 
+        synchronized(userId.toString().intern()) {
+
+            return voucherOrderServiceImpl.createVoucherOrder(voucherId,userId);
+        }
+    }
+    @Transactional
+    public Result createVoucherOrder(Long voucherId, Long userId) {
+
+        //5.判断当前用户是否有购买资格
+        int count = voucherOrderMapper.findVoucherOrder(userId, voucherId);
+        if (count > 0) {
+            return Result.fail("不允许重复购买");
+        }
+
+        //6.库存充足，扣减库存，基于乐观锁的思想，在扣减库存之前保证库存 > 0
+        boolean success = seckillVoucherMapper.updateStock(voucherId);
         if (!success) {
             //扣减库存
             return Result.fail("库存不足！");
@@ -74,14 +94,11 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
         voucherOrder.setId(orderId);
 
         //8.2 用户信息
-        Long userId = UserHolder.getUser().getId();
         voucherOrder.setUserId(userId);
-
         voucherOrder.setVoucherId(voucherId);
-
         save(voucherOrder);
 
-        //8.返回订单信息
+        //9.返回订单信息
         return Result.ok(orderId);
     }
 }
