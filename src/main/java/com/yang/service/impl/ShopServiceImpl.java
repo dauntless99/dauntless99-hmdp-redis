@@ -9,6 +9,7 @@ import com.yang.entity.Shop;
 import com.yang.mapper.ShopMapper;
 import com.yang.service.IShopService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.yang.utils.CacheClient;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,36 +33,34 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
 
     @Resource
     private StringRedisTemplate stringRedisTemplate;
-
+    @Resource
+    private CacheClient cacheClient;
 
 
     @Override
     public Result queryShopById(Long id) {
-        //1.拿到店铺id拼接key
-        String shopKey = CACHE_SHOP_KEY + id;
 
-        //2.查询redis
-        String shopJson = stringRedisTemplate.opsForValue().get(shopKey);
+        //通过缓存空值的方式解决缓存穿透
+        Shop shop = cacheClient.
+                queryWithPassThrough(CACHE_SHOP_KEY,id,Shop.class,this::getById,CACHE_SHOP_TTL,TimeUnit.MINUTES);
 
-        //3.缓存命中，直接返回
-        if (StrUtil.isNotBlank(shopJson)){
-            Shop shop = BeanUtil.toBean(shopJson, Shop.class);
-            return Result.ok(shop);
-        }
-        //4.没命中，查询数据库
-        Shop shop = getById(id);
+        /*
+        通过互斥锁方式来解决缓存击穿
+        Shop shop = cacheClient.
+                queryWithMutex(CACHE_SHOP_KEY,id,Shop.class,this::getById,CACHE_SHOP_TTL,TimeUnit.MINUTES);
 
-        //5.数据库为空，返回错误信息，并且写入到redis
+        通过逻辑过期的方式解决缓存击穿
+        Shop shop = cacheClient.
+                queryWithLogicalExpire(CACHE_SHOP_KEY,id,Shop.class,this::getById,CACHE_SHOP_TTL,TimeUnit.MINUTES);
+
+         */
         if (shop == null){
-            stringRedisTemplate.opsForValue().set(shopKey,"",CACHE_NULL_TTL,TimeUnit.MINUTES);
             return Result.fail("店铺不存在");
         }
 
-        //6.命中数据库，写入redis，并且返回
-        stringRedisTemplate.opsForValue().set(shopKey,JSONUtil.toJsonStr(shop),CACHE_SHOP_TTL,TimeUnit.MINUTES);
-
         return Result.ok(shop);
     }
+
 
     @Override
     @Transactional

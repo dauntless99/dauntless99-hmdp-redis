@@ -2,6 +2,7 @@ package com.yang.utils;
 
 import cn.hutool.json.JSONUtil;
 import com.yang.entity.VoucherOrder;
+import com.yang.mapper.SeckillVoucherMapper;
 import com.yang.service.ISeckillVoucherService;
 import com.yang.service.IVoucherOrderService;
 import lombok.extern.slf4j.Slf4j;
@@ -21,9 +22,9 @@ public class SpringRabbitListener {
     @Resource
     private RedissonClient redissonClient;
     @Resource
-    private IVoucherOrderService VoucherOrderServiceImpl2;
+    private IVoucherOrderService voucherOrderServiceImpl2;
     @Resource
-    private ISeckillVoucherService seckillVoucherService;
+    private SeckillVoucherMapper seckillVoucherMapper;
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
@@ -45,7 +46,7 @@ public class SpringRabbitListener {
         }
         try {
             // 5.1.查询订单
-            int count = VoucherOrderServiceImpl2.query().eq("user_id", userId).eq("voucher_id", voucherId).count();
+            int count = voucherOrderServiceImpl2.query().eq("user_id", userId).eq("voucher_id", voucherId).count();
             // 5.2.判断是否存在
             if (count > 0) {
                 // 用户已经购买过了
@@ -53,7 +54,7 @@ public class SpringRabbitListener {
                 return;
             }
             // 6.扣减库存-1
-            boolean success = seckillVoucherService.updateStock(voucherId);
+            boolean success = seckillVoucherMapper.updateStock(voucherId);
 
             if (!success) {
                 // 扣减失败
@@ -61,7 +62,7 @@ public class SpringRabbitListener {
                 return;
             }
             // 7.创建订单
-            VoucherOrderServiceImpl2.save(voucherOrder);
+            voucherOrderServiceImpl2.save(voucherOrder);
         } finally {
             // 释放锁
             redisLock.unlock();
