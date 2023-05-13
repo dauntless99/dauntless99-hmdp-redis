@@ -32,6 +32,22 @@ public class BlogController {
     @Resource
     private IUserService userService;
 
+    /**
+     * 查询博客详细信息
+     * @param id 博客的id
+     * @return 查询到的博客
+     */
+    @GetMapping("/{id}")
+    public Result queryBlogById(@PathVariable("id") Long id) {
+        return blogService.queryBlogById(id);
+    }
+
+
+    /**
+     * 新增博客功能
+     * @param blog 封装的博客信息
+     * @return 新增结果
+     */
     @PostMapping
     public Result saveBlog(@RequestBody Blog blog) {
         // 获取登录用户
@@ -43,14 +59,29 @@ public class BlogController {
         return Result.ok(blog.getId());
     }
 
+    /**
+     * 点赞功能
+     * @param id 博客的id
+     * @return 点赞的结果
+     */
     @PutMapping("/like/{id}")
     public Result likeBlog(@PathVariable("id") Long id) {
         // 修改点赞数量
-        blogService.update()
-                .setSql("liked = liked + 1").eq("id", id).update();
-        return Result.ok();
+        return blogService.likeBlog(id);
     }
 
+    @GetMapping("/likes/{id}")
+    public Result queryBlogLikes(@PathVariable("id") Long id){
+        // 修改点赞数量
+        return blogService.queryBlogLikes(id);
+    }
+
+
+    /**
+     * 查询这个自己的发布的所有笔记
+     * @param current 发布的笔记总数目
+     * @return 查询结果
+     */
     @GetMapping("/of/me")
     public Result queryMyBlog(@RequestParam(value = "current", defaultValue = "1") Integer current) {
         // 获取登录用户
@@ -62,6 +93,7 @@ public class BlogController {
         List<Blog> records = page.getRecords();
         return Result.ok(records);
     }
+
 
     @GetMapping("/hot")
     public Result queryHotBlog(@RequestParam(value = "current", defaultValue = "1") Integer current) {

@@ -238,12 +238,19 @@ public class CacheClient {
     }
 
     private boolean tryLock(String key) {
-        Boolean flag = stringRedisTemplate.opsForValue().setIfAbsent(key, "1", 10, TimeUnit.SECONDS);
+        //拿到自定义的锁对象
+        SimpleRedisLock simpleRedisLock = new SimpleRedisLock(key,stringRedisTemplate);
+        //尝试获取锁
+        boolean flag = simpleRedisLock.tryLock(10);
+        //判断是否获取成功
         return BooleanUtil.isTrue(flag);
     }
 
     private void unlock(String key) {
-        stringRedisTemplate.delete(key);
+        //创建自定义的锁对象
+        SimpleRedisLock simpleRedisLock = new SimpleRedisLock(key,stringRedisTemplate);
+        //进行释放锁的操作
+        simpleRedisLock.unlock();
     }
 
 }
