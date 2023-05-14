@@ -1,18 +1,25 @@
 package com.yang.controller;
 
 
+import cn.hutool.core.bean.BeanUtil;
+
 import com.yang.dto.LoginFormDTO;
 import com.yang.dto.Result;
 import com.yang.dto.UserDTO;
+
+import com.yang.entity.User;
 import com.yang.entity.UserInfo;
+
 import com.yang.service.IUserInfoService;
 import com.yang.service.IUserService;
+
 import com.yang.utils.UserHolder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpSession;
+
 
 /**
  * <p>
@@ -32,6 +39,7 @@ public class UserController {
 
     @Resource
     private IUserInfoService userInfoService;
+
 
     /**
      * 发送短信验证码
@@ -75,7 +83,23 @@ public class UserController {
         return Result.ok(user);
     }
 
+    @GetMapping("{/id}")
+    public Result queryUserById(@PathVariable("id") Long userId){
+        // 查询详情
+        User user = userService.getById(userId);
+        if (user == null){
+            return Result.ok();
+        }
+        UserDTO userDTO = BeanUtil.copyProperties(user, UserDTO.class);
+        // 返回
+        return Result.ok(userDTO);
+    }
 
+    /**
+     * 根据id查询用户详细信息
+     * @param userId 用户id
+     * @return 返回userDTO信息
+     */
     @GetMapping("/info/{id}")
     public Result info(@PathVariable("id") Long userId){
         // 查询详情
@@ -89,4 +113,7 @@ public class UserController {
         // 返回
         return Result.ok(info);
     }
+
+
+
 }

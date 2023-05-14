@@ -13,7 +13,7 @@ import org.apache.ibatis.annotations.Param;
  * @since 2021-12-22
  */
 public interface UserMapper extends BaseMapper<User> {
-    User findByPhone (@Param("phone") String phone);
+    User findUserByPhone (@Param("phone") String phone);
 
     int saveUser(User user);
 }

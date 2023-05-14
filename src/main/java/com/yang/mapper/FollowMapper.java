@@ -16,7 +16,7 @@ import java.util.List;
  */
 public interface FollowMapper extends BaseMapper<Follow> {
 
-    List<Follow> selectAll(Long id);
+    List<Follow> selectAllFollow(Long id);
 
 
     boolean deleteFollow(@Param("userId") Long userId, @Param("followUserId") Long followUserId);

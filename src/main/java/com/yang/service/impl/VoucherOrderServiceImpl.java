@@ -51,9 +51,10 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
     /**
      * 秒杀的lua脚本
      */
+    //lua脚本
     private static final DefaultRedisScript<Long> SECKILL_SCRIPT;
 
-    //加载lua脚本
+
     static {
         SECKILL_SCRIPT = new DefaultRedisScript<>();
         SECKILL_SCRIPT.setLocation(new ClassPathResource("seckill.lua"));
@@ -89,35 +90,33 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
     private class VoucherOrderHandler implements Runnable {
         @Override
         public void run() {
-            while (true){
+            while (true) {
                 try {
-                    //1.获取消息队列里面的订单信息
+                    // 1.获取消息队列中的订单信息
                     List<MapRecord<String, Object, Object>> list = stringRedisTemplate.opsForStream().read(
                             Consumer.from("g1", "c1"),
                             StreamReadOptions.empty().count(1).block(Duration.ofSeconds(2)),
                             StreamOffset.create("stream.orders", ReadOffset.lastConsumed())
                     );
-
-                    //2.判断订单信息是否为空
+                    // 2.判断订单信息是否为空
                     if (list == null || list.isEmpty()) {
                         // 如果为null，说明没有消息，继续下一次循环
                         continue;
                     }
-
                     //3.解析数据 key是消息id，value是map集合
-                    MapRecord<String, Object, Object> message = list.get(0);
-                    //将消息转换为map集合
-                    Map<Object, Object> valueMap = message.getValue();
-                    //将map转换成实体类
-                    VoucherOrder voucherOrder = BeanUtil.fillBeanWithMap(valueMap, new VoucherOrder(), true);
-                    //创建订单
+                    MapRecord<String, Object, Object> record = list.get(0);
+                    //拿到map集合转换为voucherOrder
+                    Map<Object, Object> value = record.getValue();
+                    VoucherOrder voucherOrder = BeanUtil.fillBeanWithMap(value, new VoucherOrder(), true);
+                    // 4.创建订单
                     createVoucherOrder(voucherOrder);
-                    //消息确认，保证当前消息已经被消费
-                    stringRedisTemplate.opsForStream().acknowledge("s1","g1",message.getId());
-                }catch (Exception e){
+                    // 5.确认消息，说明这条消息已经被消费了
+                    stringRedisTemplate.opsForStream().acknowledge("s1", "g1", record.getId());
+                } catch (Exception e) {
                     log.error("处理订单异常", e);
                     //消息确认处理异常，继续处理
                     handlePendingList();
+                    break;
                 }
             }
         }
@@ -146,6 +145,7 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
                     stringRedisTemplate.opsForStream().acknowledge("s1", "g1", record.getId());
                 } catch (Exception e) {
                     log.error("处理订单异常", e);
+                    break;
                 }
             }
         }

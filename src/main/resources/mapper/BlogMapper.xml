@@ -7,6 +7,12 @@
     </update>
 
 <select id="pageFindAll" resultType="com.yang.entity.Blog">
-    select * from tb_blog order by liked desc limit #{current},#{pageSize};
+    select * from tb_blog order by liked desc LIMIT #{current},#{pageSize};
+    </select>
+
+
+
+<select id="queryBlogPages" resultType="com.yang.entity.Blog">
+    select * from tb_blog where user_id = #{userId} LIMIT #{current},#{pageSize};
     </select>
 </mapper>
