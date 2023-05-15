@@ -1,7 +1,6 @@
 package com.yang.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-
 import cn.hutool.core.util.StrUtil;
 import com.yang.dto.Result;
 import com.yang.dto.ScrollResult;
@@ -13,24 +12,18 @@ import com.yang.mapper.BlogMapper;
 import com.yang.mapper.FollowMapper;
 import com.yang.service.IBlogService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-
 import com.yang.service.IUserService;
 import com.yang.utils.SystemConstants;
 import com.yang.utils.UserHolder;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Service;
-
 import javax.annotation.Resource;
-
 import java.util.ArrayList;
 import java.util.List;
-
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-
 import static com.yang.utils.RedisConstants.BLOG_LIKED_KEY;
 import static com.yang.utils.RedisConstants.FEED_KEY;
 
@@ -39,7 +32,7 @@ import static com.yang.utils.RedisConstants.FEED_KEY;
  *  服务实现类
  * </p>
  *
- * @author 虎哥
+ * @author yang
  * @since 2021-12-22
  */
 @Service

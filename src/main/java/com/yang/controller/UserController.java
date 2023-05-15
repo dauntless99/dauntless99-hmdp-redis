@@ -83,6 +83,11 @@ public class UserController {
         return Result.ok(user);
     }
 
+    /**
+     * 根据id查询用户简略信息
+     * @param userId 用户id
+     * @return 返回userDTO信息
+     */
     @GetMapping("{/id}")
     public Result queryUserById(@PathVariable("id") Long userId){
         // 查询详情
@@ -114,6 +119,22 @@ public class UserController {
         return Result.ok(info);
     }
 
+    /**
+     * 用户签到功能
+     * @return 签到结果
+     */
+    @PostMapping("/sign")
+    public Result sign(){
+        return userService.sign();
+    }
 
+    /**
+     * 统计本月签到的天数
+     * @return 返回签到的天数
+     */
+    @GetMapping("/sign/count")
+    public Result signCount(){
+        return userService.signCount();
+    }
 
 }

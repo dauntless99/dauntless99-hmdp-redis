@@ -1,5 +1,6 @@
 package com.yang.service;
 
+import com.yang.dto.Result;
 import com.yang.entity.ShopType;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -8,9 +9,10 @@ import com.baomidou.mybatisplus.extension.service.IService;
  *  服务类
  * </p>
  *
- * @author 虎哥
+ * @author yang
  * @since 2021-12-22
  */
 public interface IShopTypeService extends IService<ShopType> {
 
+    Result queryTypeList();
 }

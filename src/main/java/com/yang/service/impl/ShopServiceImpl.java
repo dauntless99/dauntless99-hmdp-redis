@@ -10,12 +10,19 @@ import com.yang.mapper.ShopMapper;
 import com.yang.service.IShopService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yang.utils.CacheClient;
+import com.yang.utils.SystemConstants;
+import org.springframework.data.geo.Distance;
+import org.springframework.data.geo.GeoResult;
+import org.springframework.data.geo.GeoResults;
+import org.springframework.data.redis.connection.RedisGeoCommands;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.domain.geo.GeoReference;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 import static com.yang.utils.RedisConstants.*;
@@ -35,6 +42,8 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
     private StringRedisTemplate stringRedisTemplate;
     @Resource
     private CacheClient cacheClient;
+    @Resource
+    private ShopMapper shopMapper;
 
 
     @Override
@@ -77,30 +86,66 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
 
         return Result.ok();
     }
+
+    @Override
+    public Result queryShopByType(Integer typeId, Integer current, Double x, Double y) {
+        //1.判断是否需要根据坐标进行查询
+        if (x == null || y == null) {
+            // 不需要坐标进行查询，按数据库进行查询
+            List<Shop> shopList = shopMapper.findAllShopByType(typeId, current, SystemConstants.DEFAULT_PAGE_SIZE);
+            // 返回结果
+            return Result.ok(shopList);
+        }
+
+        //2.不为null，说明走redis的GEO功能进行查询
+        int from = (current - 1) * SystemConstants.DEFAULT_PAGE_SIZE;
+        int end = current * SystemConstants.DEFAULT_PAGE_SIZE;
+
+        //3.查询出redis
+        String key = SHOP_GEO_KEY + typeId;
+
+        //4.找到方圆五公里的数据
+        GeoResults<RedisGeoCommands.GeoLocation<String>> results = stringRedisTemplate.opsForGeo()
+                .search(
+                        key,
+                        GeoReference.fromCoordinate(x, y),
+                        new Distance(5000),
+                        RedisGeoCommands.GeoSearchCommandArgs.newGeoSearchArgs().includeDistance().limit(end)
+                );
+
+        //5.如果数据为空
+        if (results == null) {
+            return Result.ok(Collections.emptyList());
+        }
+
+        //6.解析出id数据
+        List<GeoResult<RedisGeoCommands.GeoLocation<String>>> list = results.getContent();
+
+        if (list.size() <= from) {
+            // 没有下一页了，结束
+            return Result.ok(Collections.emptyList());
+        }
+
+        //7.截取出start - end的数据
+        List<Long> ids = new ArrayList<>(list.size());
+        Map<String, Distance> distanceMap = new HashMap<>(list.size());
+        list.stream().skip(from).forEach(result -> {
+            // 4.2.获取店铺id
+            String shopIdStr = result.getContent().getName();
+            ids.add(Long.valueOf(shopIdStr));
+            // 4.3.获取距离
+            Distance distance = result.getDistance();
+            distanceMap.put(shopIdStr, distance);
+        });
+
+        //8.进行店铺数据排序
+        String idStr = StrUtil.join(",", ids);
+        List<Shop> shops = query().in("id", ids).last("ORDER BY FIELD(id," + idStr + ")").list();
+        for (Shop shop : shops) {
+            shop.setDistance(distanceMap.get(shop.getId().toString()).getValue());
+        }
+
+        //9.返回
+        return Result.ok(shops);
+    }
 }
-//    @Override
-//    public Result queryShopById(Long id) {
-//        //1.从redis查询商铺数据
-//        String key = CACHE_SHOP_KEY + id;
-//
-//        //2.判断是否命中，命中直接返回
-//        String shopJson = stringRedisTemplate.opsForValue().get(key);
-//
-//        if (StrUtil.isNotBlank(shopJson)){
-//            Shop shop = JSONUtil.toBean(shopJson, Shop.class);
-//            return Result.ok(shop);
-//        }
-//
-//        //3.不存在，查询数据库
-//        Shop shop = getById(id);
-//
-//        //4.数据库不存在，返回错误信息
-//        if (shop == null){
-//            return Result.fail("店铺数据不存在！");
-//        }
-//
-//        //5，存在，返回并且写入redis
-//        stringRedisTemplate.opsForValue().set(key,JSONUtil.toJsonStr(shop),30L, TimeUnit.MINUTES);
-//
-//        return Result.ok(shop);
-//    }
