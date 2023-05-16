@@ -13,6 +13,6 @@
 
 
 <select id="queryBlogPages" resultType="com.yang.entity.Blog">
-    select * from tb_blog where user_id = #{userId} LIMIT #{current},#{pageSize};
+    select * from tb_blog where user_id = #{userId} order by liked desc LIMIT #{current},#{pageSize};
     </select>
 </mapper>

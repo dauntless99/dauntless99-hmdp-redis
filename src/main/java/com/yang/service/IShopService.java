@@ -4,13 +4,14 @@ import com.yang.dto.Result;
 import com.yang.entity.Shop;
 import com.baomidou.mybatisplus.extension.service.IService;
 
+
 /**
  * <p>
- *  服务类
+ *  服务实现类
  * </p>
  *
  * @author yang
- * @since 2022-12-22
+ * @since 2022-10-22
  */
 public interface IShopService extends IService<Shop> {
 
@@ -21,8 +22,21 @@ public interface IShopService extends IService<Shop> {
      */
     Result queryShopById(Long id);
 
+    /**
+     * 修改商品信息
+     * @param shop 店铺信息
+     * @return 修改结果
+     */
     Result updateShop(Shop shop);
 
+    /**
+     * 基于Redis的GEO实现的附近店铺功能
+     * @param typeId 商品类型
+     * @param current 页码号
+     * @param x 经度
+     * @param y 维度
+     * @return 符合要求的商户信息
+     */
     Result queryShopByType(Integer typeId, Integer current, Double x, Double y);
 
 }

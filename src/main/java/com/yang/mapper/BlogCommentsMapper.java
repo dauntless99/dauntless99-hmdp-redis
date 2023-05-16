@@ -9,7 +9,7 @@ import com.yang.entity.BlogComments;
  * </p>
  *
  * @author yang
- * @since 2021-12-22
+ * @since 2022-10-22
  */
 public interface BlogCommentsMapper extends BaseMapper<BlogComments> {
 

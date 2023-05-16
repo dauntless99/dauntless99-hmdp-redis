@@ -27,13 +27,14 @@ import java.util.stream.Collectors;
 import static com.yang.utils.RedisConstants.BLOG_LIKED_KEY;
 import static com.yang.utils.RedisConstants.FEED_KEY;
 
+
 /**
  * <p>
  *  服务实现类
  * </p>
  *
  * @author yang
- * @since 2021-12-22
+ * @since 2022-10-22
  */
 @Service
 public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IBlogService {
@@ -175,10 +176,16 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
         Set<String> range5 = stringRedisTemplate.opsForZSet().range(key, 0, 4);
 
         if (range5 == null){
-            return null;
+            return Result.fail("暂时还没有用户点赞");
         }
         //2.解析出其中的用户id
         List<Long> idList = range5.stream().map(Long::valueOf).collect(Collectors.toList());
+
+        //4.判断有没有人点赞
+        if (idList.isEmpty()){
+            return Result.fail("暂时还没有用户点赞");
+        }
+
         //3.根据id拿到用户
         List<UserDTO> userDTOs = new ArrayList<>();
 

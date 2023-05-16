@@ -13,8 +13,16 @@ import java.time.format.DateTimeFormatter;
  * 优点：唯一性，高可用，递增性，安全性，高性能
  * 拼接模式是 符号位+时间戳+序列号 = 唯一id
  *
+ * <p>
+ *  全局ID生成器：基于redis实现的分布式全局id生成器
+ *  优点：唯一性，高可用，递增性，安全性，高性能
+ *  拼接模式是 符号位+时间戳+序列号 = 唯一id
+ * </p>
  * @author yang
+ * @since 2022-10-22
  */
+
+
 @Component
 public class RedisIdWorker {
     /**

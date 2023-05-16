@@ -1,6 +1,7 @@
 package com.yang.utils;
 
 import cn.hutool.core.lang.UUID;
+import com.yang.service.ILock;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -8,9 +9,15 @@ import org.springframework.data.redis.core.script.DefaultRedisScript;
 import java.util.Collections;
 import java.util.concurrent.TimeUnit;
 
+
+
 /**
- * 基于redis实现的分布式锁
- * @author Admin
+ * <p>
+ *  基于redis实现的分布式锁
+ * </p>
+ *
+ * @author yang
+ * @since 2022-10-22
  */
 public class SimpleRedisLock implements ILock {
 

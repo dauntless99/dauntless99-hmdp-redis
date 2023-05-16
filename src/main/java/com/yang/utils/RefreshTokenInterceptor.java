@@ -15,9 +15,14 @@ import static com.yang.utils.RedisConstants.LOGIN_USER_KEY;
 import static com.yang.utils.RedisConstants.LOGIN_USER_TTL;
 
 /**
- * 第一个登录拦截器
- * 作用获取token，查询redis用户
+ * <p>
+ *  第一个登录拦截器：
+ *  作用获取token，查询redis用户，存放到userHolder
+ *  并且刷新token的有效期
+ * </p>
+ *
  * @author yang
+ * @since 2022-10-22
  */
 public class RefreshTokenInterceptor implements HandlerInterceptor {
 

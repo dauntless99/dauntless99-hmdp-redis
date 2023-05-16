@@ -1,8 +1,13 @@
 package com.yang.utils;
 
+
 /**
- * redis的系统常量
+ * <p>
+ *  redis的系统常量
+ * </p>
+ *
  * @author yang
+ * @since 2022-10-22
  */
 public class RedisConstants {
     public static final String LOGIN_CODE_KEY = "login:code:";

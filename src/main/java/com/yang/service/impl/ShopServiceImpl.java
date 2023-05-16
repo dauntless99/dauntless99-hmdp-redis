@@ -87,46 +87,49 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         return Result.ok();
     }
 
+    /**
+     * 基于Redis的GEO实现的附近店铺功能
+     * @param typeId 商品类型
+     * @param current 页码号
+     * @param x 经度
+     * @param y 维度
+     * @return 符合要求的商户信息
+     */
     @Override
     public Result queryShopByType(Integer typeId, Integer current, Double x, Double y) {
-        //1.判断是否需要根据坐标进行查询
+
+        // 1.判断是否需要根据坐标查询
         if (x == null || y == null) {
-            // 不需要坐标进行查询，按数据库进行查询
-            List<Shop> shopList = shopMapper.findAllShopByType(typeId, current, SystemConstants.DEFAULT_PAGE_SIZE);
-            // 返回结果
+            // 2.不需要坐标查询，按数据库查询
+            //Page<Shop> page = query().eq("type_id", typeId).page(new Page<>(current, SystemConstants.DEFAULT_PAGE_SIZE));
+            List<Shop> shopList = shopMapper.findAllShopByType(typeId,current,SystemConstants.DEFAULT_PAGE_SIZE);
+            // 3.返回数据
             return Result.ok(shopList);
         }
 
-        //2.不为null，说明走redis的GEO功能进行查询
+        // 2.计算分页参数
         int from = (current - 1) * SystemConstants.DEFAULT_PAGE_SIZE;
         int end = current * SystemConstants.DEFAULT_PAGE_SIZE;
 
-        //3.查询出redis
+        // 3.查询redis、按照距离排序、分页。结果：shopId、distance
         String key = SHOP_GEO_KEY + typeId;
-
-        //4.找到方圆五公里的数据
-        GeoResults<RedisGeoCommands.GeoLocation<String>> results = stringRedisTemplate.opsForGeo()
+        GeoResults<RedisGeoCommands.GeoLocation<String>> results = stringRedisTemplate.opsForGeo() // GEOSEARCH key BYLONLAT x y BYRADIUS 10 WITHDISTANCE
                 .search(
                         key,
                         GeoReference.fromCoordinate(x, y),
                         new Distance(5000),
                         RedisGeoCommands.GeoSearchCommandArgs.newGeoSearchArgs().includeDistance().limit(end)
                 );
-
-        //5.如果数据为空
+        // 4.解析出id
         if (results == null) {
             return Result.ok(Collections.emptyList());
         }
-
-        //6.解析出id数据
         List<GeoResult<RedisGeoCommands.GeoLocation<String>>> list = results.getContent();
-
         if (list.size() <= from) {
             // 没有下一页了，结束
             return Result.ok(Collections.emptyList());
         }
-
-        //7.截取出start - end的数据
+        // 4.1.截取 from ~ end的部分
         List<Long> ids = new ArrayList<>(list.size());
         Map<String, Distance> distanceMap = new HashMap<>(list.size());
         list.stream().skip(from).forEach(result -> {
@@ -138,14 +141,15 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
             distanceMap.put(shopIdStr, distance);
         });
 
-        //8.进行店铺数据排序
+        // 5.根据id查询Shop
         String idStr = StrUtil.join(",", ids);
+
         List<Shop> shops = query().in("id", ids).last("ORDER BY FIELD(id," + idStr + ")").list();
+
         for (Shop shop : shops) {
             shop.setDistance(distanceMap.get(shop.getId().toString()).getValue());
         }
-
-        //9.返回
+        // 6.返回
         return Result.ok(shops);
     }
 }

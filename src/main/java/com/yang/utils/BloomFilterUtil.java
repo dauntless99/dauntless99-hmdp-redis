@@ -6,6 +6,15 @@ import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
 
+
+/**
+ * <p>
+ *  布隆过滤器
+ * </p>
+ *
+ * @author yang
+ * @since 2022-10-22
+ */
 @Component
 public class BloomFilterUtil {
 

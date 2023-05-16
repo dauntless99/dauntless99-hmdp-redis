@@ -16,7 +16,7 @@ import javax.annotation.Resource;
  * </p>
  *
  * @author yang
- * @since 2022-12-22
+ * @since 2022-10-22
  */
 @RestController
 @RequestMapping("/voucher-order")
@@ -25,6 +25,11 @@ public class VoucherOrderController {
     @Resource
     private VoucherOrderServiceImpl voucherOrderService;
 
+    /**
+     * 秒杀券的订单信息
+     * @param voucherId 订单id
+     * @return 秒杀结果
+     */
     @PostMapping("seckill/{id}")
     public Result seckillVoucher(@PathVariable("id") Long voucherId) {
         return voucherOrderService.seckillVoucher(voucherId);

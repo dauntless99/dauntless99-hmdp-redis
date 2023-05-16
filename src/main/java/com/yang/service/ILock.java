@@ -1,5 +1,13 @@
-package com.yang.utils;
+package com.yang.service;
 
+/**
+ * <p>
+ *  自定义分布式锁
+ * </p>
+ *
+ * @author yang
+ * @since 2022-10-22
+ */
 public interface ILock {
 
     /**

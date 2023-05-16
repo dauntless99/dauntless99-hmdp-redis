@@ -5,7 +5,14 @@ import cn.hutool.core.util.RandomUtil;
 import org.springframework.util.DigestUtils;
 
 import java.nio.charset.StandardCharsets;
-
+/**
+ * <p>
+ *  密码加密和校验器
+ * </p>
+ *
+ * @author yang
+ * @since 2022-10-22
+ */
 public class PasswordEncoder {
 
     public static String encode(String password) {

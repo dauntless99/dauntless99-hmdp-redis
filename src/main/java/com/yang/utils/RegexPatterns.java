@@ -1,9 +1,14 @@
 package com.yang.utils;
 
 
+
 /**
+ * <p>
  * 校验手机号密码格式工具类
+ * </p>
+ *
  * @author yang
+ * @since 2022-10-22
  */
 public abstract class RegexPatterns {
     /**

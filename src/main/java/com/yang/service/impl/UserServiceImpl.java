@@ -55,11 +55,16 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
             //2.不符合，则返回
             return Result.fail("手机号格式错误");
         }
+
         //3.符合，生成验证码
         String code = RandomUtil.randomNumbers(6);
+
         //4.将验证码保存到redis里面
         stringRedisTemplate.opsForValue().set(LOGIN_CODE_KEY + phone,code,LOGIN_CODE_TTL, TimeUnit.MINUTES);
-        //5.返回验证码
+
+        //5.返送验证码
+        System.out.println("发送短信验证码成功，验证码："+ code);
+        //6.返回验证码
         return Result.ok(code);
     }
 

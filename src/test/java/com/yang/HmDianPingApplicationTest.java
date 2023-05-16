@@ -3,9 +3,12 @@ package com.yang;
 
 import com.yang.entity.Blog;
 import com.yang.entity.Shop;
+import com.yang.entity.Voucher;
 import com.yang.mapper.BlogMapper;
+import com.yang.mapper.VoucherMapper;
 import com.yang.service.IBlogService;
 import com.yang.service.IShopService;
+import com.yang.service.IVoucherService;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.geo.Point;
@@ -13,6 +16,7 @@ import org.springframework.data.redis.connection.RedisGeoCommands;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
 import javax.annotation.Resource;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +33,41 @@ public class HmDianPingApplicationTest {
     private IShopService shopService;
     @Resource
     private StringRedisTemplate stringRedisTemplate;
+    @Resource
+    private VoucherMapper voucherMapper;
+
+    @Resource
+    private IVoucherService voucherService;
+
+    @Test
+    public void add(){
+        Voucher voucher = new Voucher();
+        voucher.setId(2L);
+        voucher.setShopId(2L);
+        voucher.setTitle("200元代金券");
+        voucher.setSubTitle("周一至周五均可使用");
+        voucher.setRules("全场通用\\n无需预约\\n可无限叠加\\不兑现、不找零\\n仅限堂食");
+        voucher.setPayValue(10000L);
+        voucher.setActualValue(20000L);
+        voucher.setType(1);
+        voucher.setStatus(1);
+        voucher.setStock(null);
+        voucher.setBeginTime(LocalDateTime.now());
+        voucher.setStock(100);
+        voucher.setEndTime(LocalDateTime.now().plusYears(10L));
+
+        voucherService.addSeckillVoucher(voucher);
+    }
+
+    @Test
+    public void select(){
+        List<Voucher> vouchers = voucherMapper.selectList(null);
+
+        for (Voucher voucher:vouchers) {
+            System.out.println(voucher);
+        }
+    }
+
     @Test
     public void testSimpleQueue() {
         List<Blog> blogs = blogMapper.queryBlogPages(1, 2L, 5);

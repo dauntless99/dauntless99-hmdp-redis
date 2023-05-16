@@ -4,15 +4,19 @@ import com.yang.dto.Result;
 import com.yang.entity.ShopType;
 import com.baomidou.mybatisplus.extension.service.IService;
 
+
 /**
  * <p>
- *  服务类
+ *  服务实现类
  * </p>
  *
  * @author yang
- * @since 2021-12-22
+ * @since 2022-10-22
  */
 public interface IShopTypeService extends IService<ShopType> {
-
+    /**
+     * 查找所有的店铺类型数据
+     * @return 店铺类型集合
+     */
     Result queryTypeList();
 }

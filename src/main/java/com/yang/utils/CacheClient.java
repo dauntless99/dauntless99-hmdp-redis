@@ -24,7 +24,9 @@ import static com.yang.utils.RedisConstants.*;
  * 2.将任意Java对象序列化为json并存储在string类型的key中，并且可以设置逻辑过期时间，用于处理缓存击穿问题
  * 3.根据指定的key查询缓存，并反序列化为指定类型，利用缓存空值的方式解决缓存穿透问题
  * 4.根据指定的key查询缓存，并反序列化为指定类型，需要利用逻辑过期解决缓存击穿问题将逻辑进行封装
- * @author Admin
+ *
+ * @author yang
+ * @since 2022-10-22
  */
 @Slf4j
 @Component
@@ -235,6 +237,25 @@ public class CacheClient {
 
         //6.返回数据
         return data;
+    }
+
+
+    /**
+     * 通过布隆过滤器解决缓存穿透
+     * @param keyPrefix key的前缀
+     * @param id 进行查询的条件
+     * @param type 返回值类型
+     * @param dbFallback 操作逻辑函数
+     * @param time 时间
+     * @param unit 时间单位
+     * @param <R> 返回值泛型
+     * @param <ID> 泛型
+     * @return 泛型
+     */
+    public <R,ID> R queryWithBloomFilterUtil
+    (String keyPrefix, ID id, Class<R> type, Function<ID,R> dbFallback,Long time,TimeUnit unit){
+        //TODO 功能未完成
+        return null;
     }
 
     private boolean tryLock(String key) {

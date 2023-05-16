@@ -15,6 +15,14 @@ import org.springframework.stereotype.Component;
 import javax.annotation.Resource;
 import java.util.concurrent.TimeUnit;
 
+/**
+ * <p>
+ *  消息队列监听器
+ * </p>
+ *
+ * @author yang
+ * @since 2022-10-22
+ */
 @Component
 @Slf4j
 public class SpringRabbitListener {

@@ -13,7 +13,7 @@ import javax.annotation.Resource;
  * </p>
  *
  * @author yang
- * @since 2022-12-22
+ * @since 2022-10-22
  */
 @RestController
 @RequestMapping("/follow")

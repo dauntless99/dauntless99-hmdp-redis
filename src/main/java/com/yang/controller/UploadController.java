@@ -18,13 +18,17 @@ import java.util.UUID;
  * </p>
  *
  * @author yang
- * @since 2022-12-22
+ * @since 2022-10-22
  */
 @Slf4j
 @RestController
 @RequestMapping("upload")
 public class UploadController {
-
+    /**
+     * 上传图片文件功能
+     * @param image 图片
+     * @return 上传结果
+     */
     @PostMapping("blog")
     public Result uploadImage(@RequestParam("file") MultipartFile image) {
         try {
@@ -42,6 +46,11 @@ public class UploadController {
         }
     }
 
+    /**
+     * 删除已经上传的文件
+      * @param filename 要删除的文件名
+     * @return 删除结果
+     */
     @GetMapping("/blog/delete")
     public Result deleteBlogImg(@RequestParam("name") String filename) {
         File file = new File(SystemConstants.IMAGE_UPLOAD_DIR, filename);
@@ -52,6 +61,11 @@ public class UploadController {
         return Result.ok();
     }
 
+    /**
+     * 创建文件目录名
+     * @param originalFilename 文件夹名称
+     * @return 创建结果
+     */
     private String createNewFileName(String originalFilename) {
         // 获取后缀
         String suffix = StrUtil.subAfter(originalFilename, ".", true);

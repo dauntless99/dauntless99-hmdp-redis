@@ -9,7 +9,7 @@ import com.yang.entity.UserInfo;
  * </p>
  *
  * @author yang
- * @since 2021-12-24
+ * @since 2022-10-22
  */
 public interface UserInfoMapper extends BaseMapper<UserInfo> {
 

@@ -17,7 +17,7 @@ import javax.annotation.Resource;
  * </p>
  *
  * @author yang
- * @since 2022-12-22
+ * @since 2022-10-22
  */
 @RestController
 @RequestMapping("/shop")
@@ -60,24 +60,6 @@ public class ShopController {
         return shopService.updateShop(shop);
     }
 
-    /**
-     * 根据商铺类型分页查询商铺信息
-     * @param typeId 商铺类型
-     * @param current 页码
-     * @return 商铺列表
-     */
-    @GetMapping("/of/type")
-    public Result queryShopByType(
-            @RequestParam("typeId") Integer typeId,
-            @RequestParam(value = "current", defaultValue = "1") Integer current
-    ) {
-        // 根据类型分页查询
-        Page<Shop> page = shopService.query()
-                .eq("type_id", typeId)
-                .page(new Page<>(current, SystemConstants.DEFAULT_PAGE_SIZE));
-        // 返回数据
-        return Result.ok(page.getRecords());
-    }
 
     /**
      * 根据商铺名称关键字分页查询商铺信息
@@ -98,6 +80,14 @@ public class ShopController {
         return Result.ok(page.getRecords());
     }
 
+    /**
+     * 基于Redis的GEO实现的附近店铺功能
+     * @param typeId 商品类型
+     * @param current 页码号
+     * @param x 经度
+     * @param y 维度
+     * @return 符合要求的商户信息
+     */
     @GetMapping("/of/type")
     public Result queryShopByType(
             @RequestParam("typeId") Integer typeId,

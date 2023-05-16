@@ -7,13 +7,14 @@ import com.yang.entity.User;
 
 import javax.servlet.http.HttpSession;
 
+
 /**
  * <p>
- *  服务类
+ *  服务实现类
  * </p>
  *
  * @author yang
- * @since 2022-12-22
+ * @since 2022-10-22
  */
 public interface IUserService extends IService<User> {
 
@@ -34,8 +35,15 @@ public interface IUserService extends IService<User> {
     Result login(LoginFormDTO loginForm, HttpSession session);
 
 
-
+    /**
+     * 使用redis的BitMap用户签到功能
+     * @return 签到结果
+     */
     Result sign();
 
+    /**
+     * 统计连续登录的天数
+     * @return 登录结果
+     */
     Result signCount();
 }

@@ -12,10 +12,22 @@ import java.util.List;
  * </p>
  *
  * @author yang
- * @since 2021-12-22
+ * @since 2022-10-22
  */
 public interface ShopMapper extends BaseMapper<Shop> {
+    /**
+     * 根据id查询店铺信息
+     * @param id 店铺id
+     * @return
+     */
     Shop selectShopById(@Param("id") Long id);
 
+    /**
+     * 根据类型查询店铺数据
+     * @param typeId 店铺类型id
+     * @param current current
+     * @param pageSize pageSize
+     * @return 店铺数据集合
+     */
     List<Shop> findAllShopByType(@Param("typeId") Integer typeId, @Param("current") Integer current, @Param("pageSize") int pageSize);
 }

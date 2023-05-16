@@ -10,10 +10,14 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import javax.annotation.Resource;
 
 /**
+ * MVC配置文件
+ *
  * @author yang
+ * @since 2022-10-22
  */
 @Configuration
 public class MvcConfig implements WebMvcConfigurer {
+
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 

@@ -1,8 +1,12 @@
 package com.yang.utils;
 
 /**
- * 系统常量
+ * <p>
+ *  系统常量
+ * </p>
+ *
  * @author yang
+ * @since 2022-10-22
  */
 public class SystemConstants {
     public static final String IMAGE_UPLOAD_DIR = "E:\\nginx-1.18.0\\html\\hmdp\\imgs\\";

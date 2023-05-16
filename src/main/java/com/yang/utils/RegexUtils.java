@@ -2,9 +2,14 @@ package com.yang.utils;
 
 import cn.hutool.core.util.StrUtil;
 
+
 /**
- * 生成随机验证码工具类
- * @author Admin
+ * <p>
+ * 校验工具类
+ * </p>
+ *
+ * @author yang
+ * @since 2022-10-22
  */
 public class RegexUtils {
     /**

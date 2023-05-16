@@ -11,9 +11,13 @@ import java.util.List;
  * </p>
  *
  * @author yang
- * @since 2021-12-22
+ * @since 2022-10-22
  */
 public interface ShopTypeMapper extends BaseMapper<ShopType> {
 
+    /**
+     * 查询所有的店铺类型
+     * @return 店铺类型集合
+     */
     List<ShopType> findAllShopType();
 }
