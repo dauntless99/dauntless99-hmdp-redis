@@ -3,8 +3,7 @@ package com.yang.utils;
 import cn.hutool.json.JSONUtil;
 import com.yang.entity.VoucherOrder;
 import com.yang.mapper.SeckillVoucherMapper;
-import com.yang.service.ISeckillVoucherService;
-import com.yang.service.IVoucherOrderService;
+import com.yang.service.IVoucherOrderServiceMQ;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
@@ -30,7 +29,7 @@ public class SpringRabbitListener {
     @Resource
     private RedissonClient redissonClient;
     @Resource
-    private IVoucherOrderService voucherOrderServiceImpl2;
+    private IVoucherOrderServiceMQ voucherOrderServiceMQ;
     @Resource
     private SeckillVoucherMapper seckillVoucherMapper;
     @Resource
@@ -38,7 +37,7 @@ public class SpringRabbitListener {
 
 
     @RabbitListener(queues = "simple.queue")
-    public void createVoucherOrder(VoucherOrder voucherOrder) throws InterruptedException {
+    public void createVoucherOrder(VoucherOrder voucherOrder) {
         System.out.println("消息队列开始执行");
         Long userId = voucherOrder.getUserId();
         Long voucherId = voucherOrder.getVoucherId();
@@ -54,7 +53,7 @@ public class SpringRabbitListener {
         }
         try {
             // 5.1.查询订单
-            int count = voucherOrderServiceImpl2.query().eq("user_id", userId).eq("voucher_id", voucherId).count();
+            int count = voucherOrderServiceMQ.query().eq("user_id", userId).eq("voucher_id", voucherId).count();
             // 5.2.判断是否存在
             if (count > 0) {
                 // 用户已经购买过了
@@ -70,7 +69,7 @@ public class SpringRabbitListener {
                 return;
             }
             // 7.创建订单
-            voucherOrderServiceImpl2.save(voucherOrder);
+            voucherOrderServiceMQ.save(voucherOrder);
         } finally {
             // 释放锁
             redisLock.unlock();
