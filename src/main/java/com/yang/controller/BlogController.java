@@ -2,11 +2,11 @@ package com.yang.controller;
 
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.yang.dto.Result;
-import com.yang.dto.UserDTO;
-import com.yang.entity.Blog;
+import com.yang.domian.dto.Result;
+import com.yang.domian.dto.UserDTO;
+import com.yang.domian.entity.Blog;
 import com.yang.service.IBlogService;
-import com.yang.utils.SystemConstants;
+import com.yang.Constants.SystemConstants;
 import com.yang.utils.UserHolder;
 import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;

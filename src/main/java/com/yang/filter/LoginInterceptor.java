@@ -1,5 +1,6 @@
-package com.yang.utils;
+package com.yang.filter;
 
+import com.yang.utils.UserHolder;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import javax.servlet.http.HttpServletRequest;

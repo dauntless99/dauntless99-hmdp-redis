@@ -1,7 +1,7 @@
 package com.yang.controller;
 
 
-import com.yang.dto.Result;
+import com.yang.domian.dto.Result;
 import com.yang.service.impl.VoucherOrderServiceImpl;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;

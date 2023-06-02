@@ -2,8 +2,8 @@ package com.yang.controller;
 
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
-import com.yang.dto.Result;
-import com.yang.utils.SystemConstants;
+import com.yang.domian.dto.Result;
+import com.yang.Constants.SystemConstants;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;

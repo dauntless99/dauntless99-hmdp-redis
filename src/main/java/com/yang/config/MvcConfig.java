@@ -1,7 +1,7 @@
 package com.yang.config;
 
-import com.yang.utils.LoginInterceptor;
-import com.yang.utils.RefreshTokenInterceptor;
+import com.yang.filter.LoginInterceptor;
+import com.yang.filter.RefreshTokenInterceptor;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;

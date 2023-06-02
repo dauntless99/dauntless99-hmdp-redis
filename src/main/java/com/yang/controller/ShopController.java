@@ -3,10 +3,10 @@ package com.yang.controller;
 
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.yang.dto.Result;
-import com.yang.entity.Shop;
+import com.yang.domian.dto.Result;
+import com.yang.domian.entity.Shop;
 import com.yang.service.IShopService;
-import com.yang.utils.SystemConstants;
+import com.yang.Constants.SystemConstants;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;

@@ -3,12 +3,12 @@ package com.yang.controller;
 
 import cn.hutool.core.bean.BeanUtil;
 
-import com.yang.dto.LoginFormDTO;
-import com.yang.dto.Result;
-import com.yang.dto.UserDTO;
+import com.yang.domian.dto.LoginFormDTO;
+import com.yang.domian.dto.Result;
+import com.yang.domian.dto.UserDTO;
 
-import com.yang.entity.User;
-import com.yang.entity.UserInfo;
+import com.yang.domian.entity.User;
+import com.yang.domian.entity.UserInfo;
 
 import com.yang.service.IUserInfoService;
 import com.yang.service.IUserService;

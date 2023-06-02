@@ -1,7 +1,7 @@
 package com.yang.controller;
 
 
-import com.yang.dto.Result;
+import com.yang.domian.dto.Result;
 import com.yang.service.IFollowService;
 import org.springframework.web.bind.annotation.*;
 

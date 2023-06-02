@@ -1,4 +1,4 @@
-package com.yang.entity;
+package com.yang.domian.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;

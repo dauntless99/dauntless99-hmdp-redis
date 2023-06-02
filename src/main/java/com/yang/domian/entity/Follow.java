@@ -1,4 +1,4 @@
-package com.yang.entity;
+package com.yang.domian.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * <p>
- * 秒杀优惠券表，与优惠券是一对一关系
+ * 博主的粉丝实体类
  * </p>
  *
  * @author yang
@@ -25,21 +25,26 @@ import java.time.LocalDateTime;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@TableName("tb_seckill_voucher")
-public class SeckillVoucher implements Serializable {
+@TableName("tb_follow")
+public class Follow implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     /**
-     * 关联的优惠券的id
+     * 主键
      */
-    @TableId(value = "voucher_id", type = IdType.INPUT)
-    private Long voucherId;
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
 
     /**
-     * 库存
+     * 用户id
      */
-    private Integer stock;
+    private Long userId;
+
+    /**
+     * 关联的用户id
+     */
+    private Long followUserId;
 
     /**
      * 创建时间
@@ -47,27 +52,6 @@ public class SeckillVoucher implements Serializable {
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     private LocalDateTime createTime;
-
-    /**
-     * 生效时间
-     */
-    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-    @JsonSerialize(using = LocalDateTimeSerializer.class)
-    private LocalDateTime beginTime;
-
-    /**
-     * 失效时间
-     */
-    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-    @JsonSerialize(using = LocalDateTimeSerializer.class)
-    private LocalDateTime endTime;
-
-    /**
-     * 更新时间
-     */
-    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-    @JsonSerialize(using = LocalDateTimeSerializer.class)
-    private LocalDateTime updateTime;
 
 
 }

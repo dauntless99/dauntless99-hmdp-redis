@@ -1,7 +1,7 @@
 package com.yang.service;
 
-import com.yang.dto.Result;
-import com.yang.entity.Follow;
+import com.yang.domian.dto.Result;
+import com.yang.domian.entity.Follow;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 

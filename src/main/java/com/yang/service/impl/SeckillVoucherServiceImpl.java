@@ -1,6 +1,6 @@
 package com.yang.service.impl;
 
-import com.yang.entity.SeckillVoucher;
+import com.yang.domian.entity.SeckillVoucher;
 import com.yang.mapper.SeckillVoucherMapper;
 import com.yang.service.ISeckillVoucherService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;

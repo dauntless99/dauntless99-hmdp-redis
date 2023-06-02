@@ -1,8 +1,9 @@
-package com.yang.utils;
+package com.yang.filter;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
-import com.yang.dto.UserDTO;
+import com.yang.domian.dto.UserDTO;
+import com.yang.utils.UserHolder;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.servlet.HandlerInterceptor;
 
@@ -11,8 +12,8 @@ import javax.servlet.http.HttpServletResponse;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import static com.yang.utils.RedisConstants.LOGIN_USER_KEY;
-import static com.yang.utils.RedisConstants.LOGIN_USER_TTL;
+import static com.yang.Constants.RedisConstants.LOGIN_USER_KEY;
+import static com.yang.Constants.RedisConstants.LOGIN_USER_TTL;
 
 /**
  * <p>

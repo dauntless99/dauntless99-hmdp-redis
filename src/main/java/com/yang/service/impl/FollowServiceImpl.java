@@ -1,10 +1,10 @@
 package com.yang.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.yang.dto.Result;
-import com.yang.dto.UserDTO;
-import com.yang.entity.Follow;
-import com.yang.entity.User;
+import com.yang.domian.dto.Result;
+import com.yang.domian.dto.UserDTO;
+import com.yang.domian.entity.Follow;
+import com.yang.domian.entity.User;
 import com.yang.mapper.FollowMapper;
 import com.yang.service.IFollowService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;

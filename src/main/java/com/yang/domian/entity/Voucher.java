@@ -1,9 +1,9 @@
-package com.yang.entity;
+package com.yang.domian.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 
 /**
  * <p>
- * 店铺类型实体类
+ * 优惠券实体类
  * </p>
  *
  * @author yang
@@ -26,8 +26,8 @@ import java.time.LocalDateTime;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@TableName("tb_shop_type")
-public class ShopType implements Serializable {
+@TableName("tb_voucher")
+public class Voucher implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -38,32 +38,77 @@ public class ShopType implements Serializable {
     private Long id;
 
     /**
-     * 类型名称
+     * 商铺id
      */
-    private String name;
+    private Long shopId;
 
     /**
-     * 图标
+     * 代金券标题
      */
-    private String icon;
+    private String title;
 
     /**
-     * 顺序
+     * 副标题
      */
-    private Integer sort;
+    private String subTitle;
+
+    /**
+     * 使用规则
+     */
+    private String rules;
+
+    /**
+     * 支付金额
+     */
+    private Long payValue;
+
+    /**
+     * 抵扣金额
+     */
+    private Long actualValue;
+
+    /**
+     * 优惠券类型
+     */
+    private Integer type;
+
+    /**
+     * 优惠券类型
+     */
+    private Integer status;
+    /**
+     * 库存
+     */
+    @TableField(exist = false)
+    private Integer stock;
+
+    /**
+     * 生效时间
+     */
+    @TableField(exist = false)
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    private LocalDateTime beginTime;
+
+    /**
+     * 失效时间
+     */
+    @TableField(exist = false)
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    private LocalDateTime endTime;
 
     /**
      * 创建时间
      */
-    @JsonIgnore
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     private LocalDateTime createTime;
 
+
     /**
      * 更新时间
      */
-    @JsonIgnore
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     private LocalDateTime updateTime;

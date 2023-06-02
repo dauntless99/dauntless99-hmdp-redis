@@ -1,12 +1,11 @@
 package com.yang;
 
 
-import com.yang.entity.Blog;
-import com.yang.entity.Shop;
-import com.yang.entity.Voucher;
+import com.yang.domian.entity.Blog;
+import com.yang.domian.entity.Shop;
+import com.yang.domian.entity.Voucher;
 import com.yang.mapper.BlogMapper;
 import com.yang.mapper.VoucherMapper;
-import com.yang.service.IBlogService;
 import com.yang.service.IShopService;
 import com.yang.service.IVoucherService;
 import org.junit.jupiter.api.Test;
@@ -22,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static com.yang.utils.RedisConstants.SHOP_GEO_KEY;
+import static com.yang.Constants.RedisConstants.SHOP_GEO_KEY;
 
 
 @SpringBootTest

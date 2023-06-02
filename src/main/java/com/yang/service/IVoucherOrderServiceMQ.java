@@ -1,8 +1,8 @@
 package com.yang.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.yang.dto.Result;
-import com.yang.entity.VoucherOrder;
+import com.yang.domian.dto.Result;
+import com.yang.domian.entity.VoucherOrder;
 
 public interface IVoucherOrderServiceMQ extends IService<VoucherOrder> {
     /**

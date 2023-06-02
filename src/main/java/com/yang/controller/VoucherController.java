@@ -1,8 +1,8 @@
 package com.yang.controller;
 
 
-import com.yang.dto.Result;
-import com.yang.entity.Voucher;
+import com.yang.domian.dto.Result;
+import com.yang.domian.entity.Voucher;
 import com.yang.service.IVoucherService;
 import org.springframework.web.bind.annotation.*;
 
