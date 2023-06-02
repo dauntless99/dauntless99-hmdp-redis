@@ -1,20 +1,19 @@
 package com.yang.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.yang.dto.Result;
-import com.yang.entity.Voucher;
+import com.yang.domian.dto.Result;
+import com.yang.domian.entity.Voucher;
 import com.yang.mapper.VoucherMapper;
-import com.yang.entity.SeckillVoucher;
+import com.yang.domian.entity.SeckillVoucher;
 import com.yang.service.ISeckillVoucherService;
 import com.yang.service.IVoucherService;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.Resource;
 import java.util.List;
 
-import static com.yang.utils.RedisConstants.SECKILL_STOCK_KEY;
+import static com.yang.Constants.RedisConstants.SECKILL_STOCK_KEY;
 
 
 /**

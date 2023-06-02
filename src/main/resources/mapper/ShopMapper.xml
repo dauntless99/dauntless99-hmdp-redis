@@ -2,11 +2,11 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.yang.mapper.ShopMapper">
 
-<select id="selectShopById" resultType="com.yang.entity.Shop">
+<select id="selectShopById" resultType="com.yang.domian.entity.Shop">
     select * from tb_shop where id=#{id};
     </select>
 
-<select id="findAllShopByType" resultType="com.yang.entity.Shop">
+<select id="findAllShopByType" resultType="com.yang.domian.entity.Shop">
     select * from tb_shop where type_id = #{typeId} limit #{current},#{pageSize};
     </select>
 </mapper>

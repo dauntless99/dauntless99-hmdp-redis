@@ -2,18 +2,18 @@ package com.yang.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
-import com.yang.dto.Result;
-import com.yang.dto.ScrollResult;
-import com.yang.dto.UserDTO;
-import com.yang.entity.Blog;
-import com.yang.entity.Follow;
-import com.yang.entity.User;
+import com.yang.domian.dto.Result;
+import com.yang.domian.dto.ScrollResult;
+import com.yang.domian.dto.UserDTO;
+import com.yang.domian.entity.Blog;
+import com.yang.domian.entity.Follow;
+import com.yang.domian.entity.User;
 import com.yang.mapper.BlogMapper;
 import com.yang.mapper.FollowMapper;
 import com.yang.service.IBlogService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yang.service.IUserService;
-import com.yang.utils.SystemConstants;
+import com.yang.Constants.SystemConstants;
 import com.yang.utils.UserHolder;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
@@ -24,8 +24,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
-import static com.yang.utils.RedisConstants.BLOG_LIKED_KEY;
-import static com.yang.utils.RedisConstants.FEED_KEY;
+import static com.yang.Constants.RedisConstants.BLOG_LIKED_KEY;
+import static com.yang.Constants.RedisConstants.FEED_KEY;
 
 
 /**

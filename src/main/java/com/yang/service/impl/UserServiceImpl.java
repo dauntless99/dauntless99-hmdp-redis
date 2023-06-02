@@ -5,10 +5,10 @@ import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.lang.UUID;
 import cn.hutool.core.util.RandomUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.yang.dto.LoginFormDTO;
-import com.yang.dto.Result;
-import com.yang.dto.UserDTO;
-import com.yang.entity.User;
+import com.yang.domian.dto.LoginFormDTO;
+import com.yang.domian.dto.Result;
+import com.yang.domian.dto.UserDTO;
+import com.yang.domian.entity.User;
 import com.yang.mapper.UserMapper;
 import com.yang.service.IUserService;
 import com.yang.utils.RegexUtils;
@@ -25,11 +25,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.concurrent.TimeUnit;
 
-import static com.yang.utils.RedisConstants.*;
-import static com.yang.utils.SystemConstants.USER_NICK_NAME_PREFIX;
+import static com.yang.Constants.RedisConstants.*;
+import static com.yang.Constants.SystemConstants.USER_NICK_NAME_PREFIX;
 
 /**
  * <p>

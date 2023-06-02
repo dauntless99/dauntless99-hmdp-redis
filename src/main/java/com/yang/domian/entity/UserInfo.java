@@ -1,4 +1,4 @@
-package com.yang.entity;
+package com.yang.domian.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -12,11 +12,12 @@ import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
  * <p>
- * 优惠券订单实体类
+ * 用户详细信息实体类
  * </p>
  *
  * @author yang
@@ -25,64 +26,63 @@ import java.time.LocalDateTime;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@TableName("tb_voucher_order")
-public class VoucherOrder implements Serializable {
+@TableName("tb_user_info")
+public class UserInfo implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     /**
-     * 主键
+     * 主键，用户id
      */
-    @TableId(value = "id", type = IdType.INPUT)
-    private Long id;
-
-    /**
-     * 下单的用户id
-     */
+    @TableId(value = "user_id", type = IdType.AUTO)
     private Long userId;
 
     /**
-     * 购买的代金券id
+     * 城市名称
      */
-    private Long voucherId;
+    private String city;
 
     /**
-     * 支付方式 1：余额支付；2：支付宝；3：微信
+     * 个人介绍，不要超过128个字符
      */
-    private Integer payType;
+    private String introduce;
 
     /**
-     * 订单状态，1：未支付；2：已支付；3：已核销；4：已取消；5：退款中；6：已退款
+     * 粉丝数量
      */
-    private Integer status;
+    private Integer fans;
 
     /**
-     * 下单时间
+     * 关注的人的数量
+     */
+    private Integer followee;
+
+    /**
+     * 性别，0：男，1：女
+     */
+    private Boolean gender;
+
+    /**
+     * 生日
+     */
+    private LocalDate birthday;
+
+    /**
+     * 积分
+     */
+    private Integer credits;
+
+    /**
+     * 会员级别，0~9级,0代表未开通会员
+     */
+    private Boolean level;
+
+    /**
+     * 创建时间
      */
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     private LocalDateTime createTime;
-
-    /**
-     * 支付时间
-     */
-    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-    @JsonSerialize(using = LocalDateTimeSerializer.class)
-    private LocalDateTime payTime;
-
-    /**
-     * 核销时间
-     */
-    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-    @JsonSerialize(using = LocalDateTimeSerializer.class)
-    private LocalDateTime useTime;
-
-    /**
-     * 退款时间
-     */
-    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-    @JsonSerialize(using = LocalDateTimeSerializer.class)
-    private LocalDateTime refundTime;
 
     /**
      * 更新时间

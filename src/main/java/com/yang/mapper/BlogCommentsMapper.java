@@ -1,7 +1,7 @@
 package com.yang.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.yang.entity.BlogComments;
+import com.yang.domian.entity.BlogComments;
 
 /**
  * <p>

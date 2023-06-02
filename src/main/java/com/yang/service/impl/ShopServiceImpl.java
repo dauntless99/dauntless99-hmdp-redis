@@ -1,16 +1,18 @@
 package com.yang.service.impl;
 
 
-import cn.hutool.core.bean.BeanUtil;
+
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.json.JSONUtil;
-import com.yang.dto.Result;
-import com.yang.entity.Shop;
+import com.yang.domian.dto.Result;
+import com.yang.domian.entity.Shop;
 import com.yang.mapper.ShopMapper;
 import com.yang.service.IShopService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yang.utils.CacheClient;
-import com.yang.utils.SystemConstants;
+import com.yang.utils.SimpleRedisLock;
+import com.yang.Constants.SystemConstants;
+import org.redisson.api.RLock;
+import org.redisson.api.RedissonClient;
 import org.springframework.data.geo.Distance;
 import org.springframework.data.geo.GeoResult;
 import org.springframework.data.geo.GeoResults;
@@ -18,14 +20,13 @@ import org.springframework.data.redis.connection.RedisGeoCommands;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.domain.geo.GeoReference;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import javax.annotation.Resource;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
-import static com.yang.utils.RedisConstants.*;
+import static com.yang.Constants.RedisConstants.*;
+
 
 /**
  * <p>
@@ -44,6 +45,8 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
     private CacheClient cacheClient;
     @Resource
     private ShopMapper shopMapper;
+    @Resource
+    private RedissonClient redissonClient;
 
 
     @Override
@@ -70,22 +73,75 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         return Result.ok(shop);
     }
 
-
+    /**
+     * 使用自定义的互斥锁的方案解决
+     */
     @Override
-    @Transactional
     public Result updateShop(Shop shop) {
-        Long id = shop.getId();
-        //安全性判断
-        if (id == null){
-            return Result.fail("店铺id不能为空");
+        if (shop == null){
+            return Result.fail("店铺不能为空");
         }
-        //先更新数据库
-        updateById(shop);
-        //后删除缓存
-        stringRedisTemplate.delete(CACHE_SHOP_KEY + id);
+        Long id = shop.getId();
 
-        return Result.ok();
+        //1.获取互斥锁
+        SimpleRedisLock simpleRedisLock = new SimpleRedisLock(id.toString(),stringRedisTemplate);
+
+        boolean lock = simpleRedisLock.tryLock(1000L);
+
+        //2.如果获取互斥锁失败
+        if (!lock){
+            Result.fail("店铺正在修改中，请稍后重试");
+        }
+
+        try {
+            //3.先进行数据库修改
+            updateById(shop);
+
+            //4.再删除缓存
+            stringRedisTemplate.delete(CACHE_SHOP_KEY + id);
+
+            //5.返回修改结果
+            return Result.ok();
+
+        }
+        finally {
+            //6.释放锁
+            simpleRedisLock.unlock();
+        }
     }
+
+    /**
+     * 通过redisson实现的互斥锁
+     */
+    public Result updateShopByRedisson(Shop shop){
+
+        if (shop == null){
+            return Result.fail("店铺不能为空");
+        }
+        Long shopId = shop.getId();
+
+        //1.创建锁对象
+        RLock lock = redissonClient.getLock(LOCK_SHOP_KEY + shopId);
+
+        //2.获取锁
+        lock.lock(2,TimeUnit.SECONDS);
+
+        try {
+            //3.先进行数据库修改
+            updateById(shop);
+
+            //4.再删除缓存
+            stringRedisTemplate.delete(CACHE_SHOP_KEY + shopId);
+
+            //5.返回修改结果
+            return Result.ok();
+        }finally {
+
+            lock.unlock();
+        }
+
+    }
+
 
     /**
      * 基于Redis的GEO实现的附近店铺功能
@@ -101,7 +157,6 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
         // 1.判断是否需要根据坐标查询
         if (x == null || y == null) {
             // 2.不需要坐标查询，按数据库查询
-            //Page<Shop> page = query().eq("type_id", typeId).page(new Page<>(current, SystemConstants.DEFAULT_PAGE_SIZE));
             List<Shop> shopList = shopMapper.findAllShopByType(typeId,current,SystemConstants.DEFAULT_PAGE_SIZE);
             // 3.返回数据
             return Result.ok(shopList);
@@ -113,7 +168,9 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
 
         // 3.查询redis、按照距离排序、分页。结果：shopId、distance
         String key = SHOP_GEO_KEY + typeId;
-        GeoResults<RedisGeoCommands.GeoLocation<String>> results = stringRedisTemplate.opsForGeo() // GEOSEARCH key BYLONLAT x y BYRADIUS 10 WITHDISTANCE
+
+        // GEOSEARCH key BYLONLAT x y BYRADIUS 10 WITHDISTANCE
+        GeoResults<RedisGeoCommands.GeoLocation<String>> results = stringRedisTemplate.opsForGeo()
                 .search(
                         key,
                         GeoReference.fromCoordinate(x, y),

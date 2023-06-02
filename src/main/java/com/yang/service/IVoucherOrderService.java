@@ -1,7 +1,7 @@
 package com.yang.service;
 
-import com.yang.dto.Result;
-import com.yang.entity.VoucherOrder;
+import com.yang.domian.dto.Result;
+import com.yang.domian.entity.VoucherOrder;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 

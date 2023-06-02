@@ -1,6 +1,7 @@
-package com.yang.entity;
+package com.yang.domian.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -16,7 +17,7 @@ import java.time.LocalDateTime;
 
 /**
  * <p>
- * 用户实体类
+ * 博客实体类
  * </p>
  *
  * @author yang
@@ -25,8 +26,8 @@ import java.time.LocalDateTime;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@TableName("tb_user")
-public class User implements Serializable {
+@TableName("tb_blog")
+public class Blog implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -35,26 +36,54 @@ public class User implements Serializable {
      */
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
+    /**
+     * 商户id
+     */
+    private Long shopId;
+    /**
+     * 用户id
+     */
+    private Long userId;
+    /**
+     * 用户图标
+     */
+    @TableField(exist = false)
+    private String icon;
+    /**
+     * 用户姓名
+     */
+    @TableField(exist = false)
+    private String name;
+    /**
+     * 是否点赞过了
+     */
+    @TableField(exist = false)
+    private Boolean isLike;
 
     /**
-     * 手机号码
+     * 标题
      */
-    private String phone;
+    private String title;
 
     /**
-     * 密码，加密存储
+     * 探店的照片，最多9张，多张以","隔开
      */
-    private String password;
+    private String images;
 
     /**
-     * 昵称，默认是随机字符
+     * 探店的文字描述
      */
-    private String nickName;
+    private String content;
 
     /**
-     * 用户头像
+     * 点赞数量
      */
-    private String icon = "";
+    private Integer liked;
+
+    /**
+     * 评论数量
+     */
+    private Integer comments;
 
     /**
      * 创建时间
