@@ -26,6 +26,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.*;
 
+import static com.yang.Constants.RedisConstants.LOCK_ORDER_KEY;
+import static com.yang.enums.AppHttpCodeEnum.ORDER_EXISTS;
+import static com.yang.enums.AppHttpCodeEnum.STOCK_NULL;
+
 
 /**
  * <p>
@@ -168,7 +172,7 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
         int flag = Objects.requireNonNull(result).intValue();
 
         if (flag != 0){
-            return Result.fail(flag == 1 ? "库存不足" : "不能重复下单");
+            return Result.fail(flag == 1 ? STOCK_NULL : ORDER_EXISTS);
         }
 
         //5.返回订单信息
@@ -181,7 +185,7 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
         Long userId = voucherOrder.getUserId();
 
         //1.创建锁对象
-        RLock redisLock = redissonClient.getLock("lock:order:" + userId);
+        RLock redisLock = redissonClient.getLock(LOCK_ORDER_KEY + userId);
 
         //2.尝试获取分布式锁
         boolean isLock = redisLock.tryLock();

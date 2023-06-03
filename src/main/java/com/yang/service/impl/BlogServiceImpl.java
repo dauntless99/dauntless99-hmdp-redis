@@ -8,6 +8,7 @@ import com.yang.domian.dto.UserDTO;
 import com.yang.domian.entity.Blog;
 import com.yang.domian.entity.Follow;
 import com.yang.domian.entity.User;
+import com.yang.enums.AppHttpCodeEnum;
 import com.yang.mapper.BlogMapper;
 import com.yang.mapper.FollowMapper;
 import com.yang.service.IBlogService;
@@ -55,7 +56,7 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
         Blog blog = getById(id);
         //2.判断是否存在
         if (blog == null){
-            return Result.fail("笔记不存在");
+            return Result.fail(AppHttpCodeEnum.BLOG_NULL);
         }
         //3.查询blog的用户
         queryBlogUser(blog);
@@ -90,7 +91,7 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
         }
         Long userId = user.getId();
         //2.判断是否点过赞
-        String key = "blog:liked:" + blog.getId();
+        String key = BLOG_LIKED_KEY + blog.getId();
         Double score = stringRedisTemplate.opsForZSet().score(key, userId.toString());
 
         blog.setIsLike(score!=null);
@@ -136,7 +137,7 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
         boolean success = save(blog);
 
         if (!success){
-            return Result.ok("新增笔记失败");
+            return Result.ok(AppHttpCodeEnum.ADD_BLOG_LOSER);
         }
         //3.找到笔记作者的所有粉丝
         List<Follow> follows = followMapper.selectAllFollow(userId);
@@ -176,14 +177,14 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
         Set<String> range5 = stringRedisTemplate.opsForZSet().range(key, 0, 4);
 
         if (range5 == null){
-            return Result.fail("暂时还没有用户点赞");
+            return Result.fail(AppHttpCodeEnum.NULL_USER_LIKE);
         }
         //2.解析出其中的用户id
         List<Long> idList = range5.stream().map(Long::valueOf).collect(Collectors.toList());
 
         //4.判断有没有人点赞
         if (idList.isEmpty()){
-            return Result.fail("暂时还没有用户点赞");
+            return Result.fail(AppHttpCodeEnum.NULL_USER_LIKE);
         }
 
         //3.根据id拿到用户

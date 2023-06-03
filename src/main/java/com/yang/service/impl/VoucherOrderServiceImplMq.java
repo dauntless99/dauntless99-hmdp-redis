@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yang.domian.dto.Result;
 import com.yang.domian.entity.VoucherOrder;
 import com.yang.mapper.VoucherOrderMapper;
-import com.yang.service.IVoucherOrderServiceMQ;
+import com.yang.service.IVoucherOrderServiceMq;
 import com.yang.utils.RedisIdWorker;
 import com.yang.utils.UserHolder;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
@@ -17,6 +17,9 @@ import javax.annotation.Resource;
 import java.util.Collections;
 import java.util.Objects;
 
+import static com.yang.enums.AppHttpCodeEnum.ORDER_EXISTS;
+import static com.yang.enums.AppHttpCodeEnum.STOCK_NULL;
+
 
 /**
  * <p>
@@ -27,7 +30,7 @@ import java.util.Objects;
  * @since 2022-12-22
  */
 @Service
-public class VoucherOrderServiceImplMQ extends ServiceImpl<VoucherOrderMapper, VoucherOrder> implements IVoucherOrderServiceMQ {
+public class VoucherOrderServiceImplMq extends ServiceImpl<VoucherOrderMapper, VoucherOrder> implements IVoucherOrderServiceMq {
 
     @Resource
     private RedisIdWorker redisIdWorker;
@@ -36,7 +39,9 @@ public class VoucherOrderServiceImplMQ extends ServiceImpl<VoucherOrderMapper, V
     @Resource
     private RabbitTemplate rabbitTemplate;
 
-    //lua脚本
+    /**
+     * lua脚本
+     */
     private static final DefaultRedisScript<Long> SECKILL_SCRIPT;
     //加载lua脚本
     static {
@@ -64,11 +69,10 @@ public class VoucherOrderServiceImplMQ extends ServiceImpl<VoucherOrderMapper, V
                 voucherId.toString(), userId.toString(), String.valueOf(orderId)
         );
         //4.判断结果是否为0
-        int r = Objects.requireNonNull(result).intValue();
+        int flag = Objects.requireNonNull(result).intValue();
 
-        if (r != 0) {
-            //不为0 ，代表没有购买资格
-            return Result.fail(r == 1 ? "库存不足" : "不能重复下单");
+        if (flag != 0){
+            return Result.fail(flag == 1 ? STOCK_NULL : ORDER_EXISTS);
         }
         //5.等于0，说明下单成功，封装数据
         VoucherOrder voucherOrder = new VoucherOrder();

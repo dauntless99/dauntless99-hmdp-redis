@@ -9,6 +9,7 @@ import com.yang.domian.dto.LoginFormDTO;
 import com.yang.domian.dto.Result;
 import com.yang.domian.dto.UserDTO;
 import com.yang.domian.entity.User;
+import com.yang.enums.AppHttpCodeEnum;
 import com.yang.mapper.UserMapper;
 import com.yang.service.IUserService;
 import com.yang.utils.RegexUtils;
@@ -62,7 +63,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         stringRedisTemplate.opsForValue().set(LOGIN_CODE_KEY + phone,code,LOGIN_CODE_TTL, TimeUnit.MINUTES);
 
         //5.返送验证码
-        System.out.println("发送短信验证码成功，验证码："+ code);
+        log.debug("发送短信验证码成功，验证码：{}", code);
         //6.返回验证码
         return Result.ok(code);
     }
@@ -73,13 +74,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         String phone = loginForm.getPhone();
         if (RegexUtils.isPhoneInvalid(phone)){
             //2.不符合，则返回
-            return Result.fail("手机号格式错误");
+            return Result.fail(AppHttpCodeEnum.PHONE_ERROR);
         }
         //3.校验验证码
         String code = stringRedisTemplate.opsForValue().get(LOGIN_CODE_KEY + phone);
         if (code== null || !code.equals(loginForm.getCode())){
             //4.验证码错误，返回
-            return Result.fail("验证码校验错误");
+            return Result.fail(AppHttpCodeEnum.COED_ERROR);
         }
         //5.用户是否存在
         User user = userMapper.findUserByPhone(phone);

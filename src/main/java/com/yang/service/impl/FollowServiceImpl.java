@@ -19,6 +19,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static com.yang.Constants.RedisConstants.FOLLOWS_KEY;
+
 
 /**
  * <p>
@@ -42,7 +44,7 @@ public class FollowServiceImpl extends ServiceImpl<FollowMapper, Follow> impleme
     public Result follow(Long followUserId, Boolean isFollow) {
         //1.获取到登录用户
         Long userId = UserHolder.getUser().getId();
-        String key = "follows" + userId;
+        String key = FOLLOWS_KEY + userId;
         //2.判断是否关注
         if (isFollow){
             //3.没有关注，执行关注逻辑
@@ -84,10 +86,10 @@ public class FollowServiceImpl extends ServiceImpl<FollowMapper, Follow> impleme
     public Result followCommons(Long followUserId) {
         //1.获取当前登录的用户
         Long userId = UserHolder.getUser().getId();
-        String key1 = "follows" + userId;
+        String key1 = FOLLOWS_KEY + userId;
 
         //2.拿到博主的key
-        String key2 = "follows" + userId;
+        String key2 = FOLLOWS_KEY + userId;
 
         //3.找出两个用户的关注交集
         Set<String> intersect = stringRedisTemplate.opsForSet().intersect(key1, key2);

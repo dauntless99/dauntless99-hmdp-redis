@@ -5,6 +5,7 @@ package com.yang.service.impl;
 import cn.hutool.core.util.StrUtil;
 import com.yang.domian.dto.Result;
 import com.yang.domian.entity.Shop;
+import com.yang.enums.AppHttpCodeEnum;
 import com.yang.mapper.ShopMapper;
 import com.yang.service.IShopService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -21,10 +22,8 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.domain.geo.GeoReference;
 import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
-
 import java.util.*;
 import java.util.concurrent.TimeUnit;
-
 import static com.yang.Constants.RedisConstants.*;
 
 
@@ -67,7 +66,7 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
 
          */
         if (shop == null){
-            return Result.fail("店铺不存在");
+            return Result.fail(AppHttpCodeEnum.SHOP_NULL);
         }
 
         return Result.ok(shop);
@@ -78,8 +77,9 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
      */
     @Override
     public Result updateShop(Shop shop) {
+
         if (shop == null){
-            return Result.fail("店铺不能为空");
+            return Result.fail(AppHttpCodeEnum.SHOP_NULL_EXIT);
         }
         Long id = shop.getId();
 
@@ -90,7 +90,7 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
 
         //2.如果获取互斥锁失败
         if (!lock){
-            Result.fail("店铺正在修改中，请稍后重试");
+            Result.fail(AppHttpCodeEnum.SHOP_IS_EDIT);
         }
 
         try {

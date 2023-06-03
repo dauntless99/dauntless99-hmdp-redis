@@ -4,7 +4,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.yang.domian.dto.Result;
 import com.yang.domian.entity.VoucherOrder;
 
-public interface IVoucherOrderServiceMQ extends IService<VoucherOrder> {
+public interface IVoucherOrderServiceMq extends IService<VoucherOrder> {
     /**
      * 通过乐观锁解决超卖问题
      * 通过悲观苏解决一人一单问题

@@ -1,9 +1,8 @@
-package com.yang.utils;
-
+package com.yang.listener;
 import cn.hutool.json.JSONUtil;
-import com.yang.entity.VoucherOrder;
+import com.yang.domian.entity.VoucherOrder;
 import com.yang.mapper.SeckillVoucherMapper;
-import com.yang.service.IVoucherOrderServiceMQ;
+import com.yang.service.IVoucherOrderServiceMq;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
@@ -24,12 +23,12 @@ import java.util.concurrent.TimeUnit;
  */
 @Component
 @Slf4j
-public class SpringRabbitListener {
+public class OrderListener {
 
     @Resource
     private RedissonClient redissonClient;
     @Resource
-    private IVoucherOrderServiceMQ voucherOrderServiceMQ;
+    private IVoucherOrderServiceMq voucherOrderServiceMq;
     @Resource
     private SeckillVoucherMapper seckillVoucherMapper;
     @Resource
@@ -38,7 +37,7 @@ public class SpringRabbitListener {
 
     @RabbitListener(queues = "simple.queue")
     public void createVoucherOrder(VoucherOrder voucherOrder) {
-        System.out.println("消息队列开始执行");
+        log.debug("监听到消息，开始创建订单");
         Long userId = voucherOrder.getUserId();
         Long voucherId = voucherOrder.getVoucherId();
         // 创建分布式锁对象
@@ -53,7 +52,7 @@ public class SpringRabbitListener {
         }
         try {
             // 5.1.查询订单
-            int count = voucherOrderServiceMQ.query().eq("user_id", userId).eq("voucher_id", voucherId).count();
+            int count = voucherOrderServiceMq.query().eq("user_id", userId).eq("voucher_id", voucherId).count();
             // 5.2.判断是否存在
             if (count > 0) {
                 // 用户已经购买过了
@@ -69,7 +68,7 @@ public class SpringRabbitListener {
                 return;
             }
             // 7.创建订单
-            voucherOrderServiceMQ.save(voucherOrder);
+            voucherOrderServiceMq.save(voucherOrder);
         } finally {
             // 释放锁
             redisLock.unlock();

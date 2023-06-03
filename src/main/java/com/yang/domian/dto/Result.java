@@ -1,5 +1,6 @@
 package com.yang.domian.dto;
 
+import com.yang.enums.AppHttpCodeEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -33,4 +34,8 @@ public class Result {
     public static Result fail(String errorMsg){
         return new Result(false, errorMsg, null, null);
     }
+    public static Result fail(AppHttpCodeEnum enums){
+        return new Result(false, enums.getMsg(), null, null);
+    }
+
 }
