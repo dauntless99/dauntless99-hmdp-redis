@@ -3,13 +3,19 @@ package com.yang.controller;
 
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.yang.annotation.OptLogger;
 import com.yang.domian.dto.Result;
 import com.yang.domian.entity.Shop;
 import com.yang.service.IShopService;
 import com.yang.Constants.SystemConstants;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+
+import static com.yang.Constants.OptTypeConstant.ADD;
+import static com.yang.Constants.OptTypeConstant.UPDATE;
 
 /**
  * <p>
@@ -19,6 +25,7 @@ import javax.annotation.Resource;
  * @author yang
  * @since 2022-10-22
  */
+@Api("商品模块")
 @RestController
 @RequestMapping("/shop")
 public class ShopController {
@@ -32,6 +39,7 @@ public class ShopController {
      * @return 商铺详情数据
      */
     @GetMapping("/{id}")
+    @ApiOperation(value = "根据id查询商铺信息")
     public Result queryShopById(@PathVariable("id") Long id) {
         return shopService.queryShopById(id);
     }
@@ -42,6 +50,7 @@ public class ShopController {
      * @return 商铺id
      */
     @PostMapping
+    @OptLogger(value = ADD)
     public Result saveShop(@RequestBody Shop shop) {
         // 写入数据库
         shopService.save(shop);
@@ -55,6 +64,7 @@ public class ShopController {
      * @return 无
      */
     @PutMapping
+    @OptLogger(value = UPDATE)
     public Result updateShop(@RequestBody Shop shop) {
         // 写入数据库
         return shopService.updateShop(shop);
@@ -68,6 +78,7 @@ public class ShopController {
      * @return 商铺列表
      */
     @GetMapping("/of/name")
+    @ApiOperation(value = "根据商铺名称关键字分页查询商铺信息")
     public Result queryShopByName(
             @RequestParam(value = "name", required = false) String name,
             @RequestParam(value = "current", defaultValue = "1") Integer current
@@ -89,6 +100,7 @@ public class ShopController {
      * @return 符合要求的商户信息
      */
     @GetMapping("/of/type")
+    @ApiOperation(value = "基于Redis的GEO实现的附近店铺功能")
     public Result queryShopByType(
             @RequestParam("typeId") Integer typeId,
             @RequestParam(value = "current", defaultValue = "1") Integer current,

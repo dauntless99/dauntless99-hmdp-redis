@@ -1,0 +1,49 @@
+package com.yang.manager;
+
+
+
+import com.yang.domian.entity.ExceptionLog;
+import com.yang.domian.entity.OperationLog;
+import com.yang.service.ExceptionLogService;
+import com.yang.service.OperationLogService;
+import com.yang.utils.SpringUtils;
+import java.util.TimerTask;
+
+/**
+ * 异步工厂（产生任务用）
+ * TODO
+ * @author yang
+ */
+public class AsyncFactory {
+
+    /**
+     * 记录操作日志
+     *
+     * @param operationLog 操作日志信息
+     * @return 任务task
+     */
+    public static TimerTask recordOperation(OperationLog operationLog) {
+        return new TimerTask() {
+            @Override
+            public void run() {
+                SpringUtils.getBean(OperationLogService.class).saveOperationLog(operationLog);
+            }
+        };
+    }
+
+    /**
+     * 记录异常日志
+     *
+     * @param exceptionLog 异常日志信息
+     * @return 任务task
+     */
+    public static TimerTask recordException(ExceptionLog exceptionLog) {
+        return new TimerTask() {
+            @Override
+            public void run() {
+                SpringUtils.getBean(ExceptionLogService.class).saveExceptionLog(exceptionLog);
+            }
+        };
+    }
+
+}

@@ -2,8 +2,11 @@ package com.yang.controller;
 
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
+import com.yang.annotation.OptLogger;
 import com.yang.domian.dto.Result;
 import com.yang.Constants.SystemConstants;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -11,6 +14,9 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
+
+import static com.yang.Constants.OptTypeConstant.DELETE;
+import static com.yang.Constants.OptTypeConstant.UPLOAD;
 
 /**
  * <p>
@@ -21,6 +27,7 @@ import java.util.UUID;
  * @since 2022-10-22
  */
 @Slf4j
+@Api("文件上传模块")
 @RestController
 @RequestMapping("upload")
 public class UploadController {
@@ -30,6 +37,8 @@ public class UploadController {
      * @return 上传结果
      */
     @PostMapping("blog")
+    @OptLogger(value = UPLOAD)
+    @ApiOperation(value = "上传图片文件功能")
     public Result uploadImage(@RequestParam("file") MultipartFile image) {
         try {
             // 获取原始文件名称
@@ -52,6 +61,8 @@ public class UploadController {
      * @return 删除结果
      */
     @GetMapping("/blog/delete")
+    @OptLogger(value = DELETE)
+    @ApiOperation(value = "删除已经上传的文件")
     public Result deleteBlogImg(@RequestParam("name") String filename) {
         File file = new File(SystemConstants.IMAGE_UPLOAD_DIR, filename);
         if (file.isDirectory()) {

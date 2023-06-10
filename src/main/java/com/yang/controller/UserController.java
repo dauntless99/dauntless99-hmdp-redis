@@ -3,6 +3,7 @@ package com.yang.controller;
 
 import cn.hutool.core.bean.BeanUtil;
 
+import com.yang.annotation.OptLogger;
 import com.yang.domian.dto.LoginFormDTO;
 import com.yang.domian.dto.Result;
 import com.yang.domian.dto.UserDTO;
@@ -14,11 +15,16 @@ import com.yang.service.IUserInfoService;
 import com.yang.service.IUserService;
 
 import com.yang.utils.UserHolder;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpSession;
+
+import static com.yang.Constants.OptTypeConstant.KICK;
+import static com.yang.Constants.OptTypeConstant.UPLOAD;
 
 
 /**
@@ -30,6 +36,7 @@ import javax.servlet.http.HttpSession;
  * @since 2022-10-22
  */
 @Slf4j
+@Api("用户模块")
 @RestController
 @RequestMapping("/user")
 public class UserController {
@@ -48,6 +55,7 @@ public class UserController {
      * @return 发送的验证码
      */
     @PostMapping("code")
+    @ApiOperation(value = "发送短信验证码")
     public Result sendCode(@RequestParam("phone") String phone, HttpSession session) {
         return userService.sendCode(phone,session);
     }
@@ -59,6 +67,7 @@ public class UserController {
      * @return 返回创建的token信息
      */
     @PostMapping("/login")
+    @ApiOperation(value = "用户登录")
     public Result login(@RequestBody LoginFormDTO loginForm, HttpSession session){
         return userService.login(loginForm,session);
     }
@@ -68,6 +77,8 @@ public class UserController {
      * @return 推出结果
      */
     @PostMapping("/logout")
+    @OptLogger(value = KICK)
+    @ApiOperation(value = "用户登出功能")
     public Result logout(){
         UserHolder.removeUser();
         return Result.ok();
@@ -78,6 +89,7 @@ public class UserController {
      * @return 信息
      */
     @GetMapping("/me")
+    @ApiOperation(value = "返回自己的信息")
     public Result me(){
         UserDTO user = UserHolder.getUser();
         return Result.ok(user);
@@ -88,7 +100,8 @@ public class UserController {
      * @param userId 用户id
      * @return 返回userDTO信息
      */
-    @GetMapping("{/id}")
+    @GetMapping("{id}")
+    @ApiOperation(value = "根据id查询用户简略信息")
     public Result queryUserById(@PathVariable("id") Long userId){
         // 查询详情
         User user = userService.getById(userId);
@@ -106,6 +119,7 @@ public class UserController {
      * @return 返回userDTO信息
      */
     @GetMapping("/info/{id}")
+    @ApiOperation(value = "根据id查询用户详细信息")
     public Result info(@PathVariable("id") Long userId){
         // 查询详情
         UserInfo info = userInfoService.getById(userId);
@@ -124,6 +138,7 @@ public class UserController {
      * @return 签到结果
      */
     @PostMapping("/sign")
+    @ApiOperation(value = "用户签到功能")
     public Result sign(){
         return userService.sign();
     }
@@ -133,6 +148,7 @@ public class UserController {
      * @return 返回签到的天数
      */
     @GetMapping("/sign/count")
+    @ApiOperation(value = "统计本月签到的天数")
     public Result signCount(){
         return userService.signCount();
     }

@@ -1,11 +1,17 @@
 package com.yang.controller;
 
 
+import com.yang.annotation.AccessLimit;
+import com.yang.annotation.OptLogger;
 import com.yang.domian.dto.Result;
 import com.yang.service.IFollowService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+
+import static com.yang.Constants.OptTypeConstant.UPDATE;
 
 /**
  * <p>
@@ -15,6 +21,7 @@ import javax.annotation.Resource;
  * @author yang
  * @since 2022-10-22
  */
+@Api("关注模块")
 @RestController
 @RequestMapping("/follow")
 public class FollowController {
@@ -28,7 +35,10 @@ public class FollowController {
      * @param isFollow 是否关注
      * @return 关注或者取关
      */
+    @OptLogger(value = UPDATE)
     @PutMapping("/{id}/{isFollow}")
+    @AccessLimit(seconds = 60, maxCount = 3)
+    @ApiOperation(value = "关注或者取消功能")
     public Result follow(@PathVariable("id") Long followUserId, @PathVariable("isFollow") Boolean isFollow) {
         return followService.follow(followUserId, isFollow);
     }
@@ -39,6 +49,7 @@ public class FollowController {
      * @return 是否关注
      */
     @GetMapping("/or/not/{id}")
+    @ApiOperation(value = "判断当前登录的用户是否关注了")
     public Result isFollow(@PathVariable("id") Long followUserId) {
         return followService.isFollow(followUserId);
     }
@@ -50,6 +61,7 @@ public class FollowController {
      * @return 共同关注的用户id
      */
     @GetMapping("commom/{id}")
+    @ApiOperation(value = "共同关注功能")
     public Result followCommons(@PathVariable("id") Long followUserId){
         return followService.followCommons(followUserId);
     }

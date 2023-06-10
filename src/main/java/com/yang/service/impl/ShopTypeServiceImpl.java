@@ -40,6 +40,7 @@ public class ShopTypeServiceImpl extends ServiceImpl<ShopTypeMapper, ShopType> i
 
     @Override
     public Result queryTypeList() {
+
         //1.从redis中查询类型缓存
         String typeJson = stringRedisTemplate.opsForValue().get(CACHE_TYPE_LIST);
 

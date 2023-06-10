@@ -25,7 +25,7 @@ import static com.yang.Constants.RedisConstants.SHOP_GEO_KEY;
 
 
 @SpringBootTest
-public class HmDianPingApplicationTest {
+public class YangApplicationTest {
     @Resource
     private BlogMapper blogMapper;
     @Resource

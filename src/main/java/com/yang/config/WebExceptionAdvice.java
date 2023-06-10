@@ -14,7 +14,18 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class WebExceptionAdvice {
 
-    @ExceptionHandler(RuntimeException.class)
+
+
+    /**
+     * 处理Assert异常
+     */
+    @ExceptionHandler(value = IllegalArgumentException.class)
+    public Result handleIllegalArgumentException(IllegalArgumentException e) {
+        log.error(e.toString(), e);
+        return Result.fail(e.getMessage());
+    }
+
+    @ExceptionHandler(value = RuntimeException.class)
     public Result handleRuntimeException(RuntimeException e) {
         log.error(e.toString(), e);
         return Result.fail("服务器异常");
