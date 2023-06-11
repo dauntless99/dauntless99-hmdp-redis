@@ -1,6 +1,6 @@
 package com.yang.service.impl;
 
-import com.yang.domian.entity.UserInfo;
+import com.yang.domain.entity.UserInfo;
 import com.yang.mapper.UserInfoMapper;
 import com.yang.service.IUserInfoService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;

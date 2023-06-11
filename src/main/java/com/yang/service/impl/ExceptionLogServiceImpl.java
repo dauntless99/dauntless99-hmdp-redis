@@ -2,7 +2,7 @@ package com.yang.service.impl;
 
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.yang.domian.entity.ExceptionLog;
+import com.yang.domain.entity.ExceptionLog;
 import com.yang.mapper.ExceptionLogMapper;
 import com.yang.service.ExceptionLogService;
 import org.springframework.beans.factory.annotation.Autowired;

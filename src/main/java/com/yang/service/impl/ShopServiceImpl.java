@@ -3,8 +3,8 @@ package com.yang.service.impl;
 
 
 import cn.hutool.core.util.StrUtil;
-import com.yang.domian.dto.Result;
-import com.yang.domian.entity.Shop;
+import com.yang.domain.dto.Result;
+import com.yang.domain.entity.Shop;
 import com.yang.enums.AppHttpCodeEnum;
 import com.yang.mapper.ShopMapper;
 import com.yang.service.IShopService;

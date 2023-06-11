@@ -1,8 +1,8 @@
 package com.yang.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.yang.domian.dto.Result;
-import com.yang.domian.entity.VoucherOrder;
+import com.yang.domain.dto.Result;
+import com.yang.domain.entity.VoucherOrder;
 import com.yang.mapper.VoucherOrderMapper;
 import com.yang.service.IVoucherOrderServiceMq;
 import com.yang.utils.RedisIdWorker;

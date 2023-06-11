@@ -1,4 +1,4 @@
-package com.yang.domian.entity;
+package com.yang.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.AllArgsConstructor;

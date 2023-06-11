@@ -2,13 +2,11 @@ package com.yang.service.impl;
 
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.yang.domian.entity.OperationLog;
+import com.yang.domain.entity.OperationLog;
 import com.yang.mapper.OperationLogMapper;
 import com.yang.service.OperationLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 /**
  * 操作日志业务接口实现类

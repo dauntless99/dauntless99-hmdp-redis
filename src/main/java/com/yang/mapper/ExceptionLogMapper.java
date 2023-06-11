@@ -1,7 +1,7 @@
 package com.yang.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.yang.domian.entity.ExceptionLog;
+import com.yang.domain.entity.ExceptionLog;
 import org.springframework.stereotype.Repository;
 
 

@@ -1,6 +1,7 @@
-package com.yang.domian.entity;
+package com.yang.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -16,7 +17,7 @@ import java.time.LocalDateTime;
 
 /**
  * <p>
- * 用户实体类
+ * 优惠券实体类
  * </p>
  *
  * @author yang
@@ -25,8 +26,8 @@ import java.time.LocalDateTime;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@TableName("tb_user")
-public class User implements Serializable {
+@TableName("tb_voucher")
+public class Voucher implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
@@ -37,24 +38,65 @@ public class User implements Serializable {
     private Long id;
 
     /**
-     * 手机号码
+     * 商铺id
      */
-    private String phone;
+    private Long shopId;
 
     /**
-     * 密码，加密存储
+     * 代金券标题
      */
-    private String password;
+    private String title;
 
     /**
-     * 昵称，默认是随机字符
+     * 副标题
      */
-    private String nickName;
+    private String subTitle;
 
     /**
-     * 用户头像
+     * 使用规则
      */
-    private String icon = "";
+    private String rules;
+
+    /**
+     * 支付金额
+     */
+    private Long payValue;
+
+    /**
+     * 抵扣金额
+     */
+    private Long actualValue;
+
+    /**
+     * 优惠券类型
+     */
+    private Integer type;
+
+    /**
+     * 优惠券类型
+     */
+    private Integer status;
+    /**
+     * 库存
+     */
+    @TableField(exist = false)
+    private Integer stock;
+
+    /**
+     * 生效时间
+     */
+    @TableField(exist = false)
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    private LocalDateTime beginTime;
+
+    /**
+     * 失效时间
+     */
+    @TableField(exist = false)
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    private LocalDateTime endTime;
 
     /**
      * 创建时间
@@ -62,6 +104,7 @@ public class User implements Serializable {
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     private LocalDateTime createTime;
+
 
     /**
      * 更新时间

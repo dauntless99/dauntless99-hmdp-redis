@@ -2,7 +2,7 @@ package com.yang.service;
 
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.yang.domian.entity.OperationLog;
+import com.yang.domain.entity.OperationLog;
 
 /**
  * 操作日志业务接口

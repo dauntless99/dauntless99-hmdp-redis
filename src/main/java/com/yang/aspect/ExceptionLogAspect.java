@@ -3,7 +3,7 @@ package com.yang.aspect;
 
 
 import com.alibaba.fastjson2.JSON;
-import com.yang.domian.entity.ExceptionLog;
+import com.yang.domain.entity.ExceptionLog;
 import com.yang.manager.AsyncFactory;
 import com.yang.manager.AsyncManager;
 import com.yang.utils.IpUtils;
@@ -19,12 +19,11 @@ import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-import org.springframework.web.multipart.MultipartFile;
+
 import javax.servlet.http.HttpServletRequest;
 import java.lang.reflect.Method;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * AOP记录异常日志

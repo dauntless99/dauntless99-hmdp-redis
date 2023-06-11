@@ -2,8 +2,8 @@ package com.yang.manager;
 
 
 
-import com.yang.domian.entity.ExceptionLog;
-import com.yang.domian.entity.OperationLog;
+import com.yang.domain.entity.ExceptionLog;
+import com.yang.domain.entity.OperationLog;
 import com.yang.service.ExceptionLogService;
 import com.yang.service.OperationLogService;
 import com.yang.utils.SpringUtils;

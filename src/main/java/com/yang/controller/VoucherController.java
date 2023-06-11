@@ -2,8 +2,8 @@ package com.yang.controller;
 
 
 import com.yang.annotation.OptLogger;
-import com.yang.domian.dto.Result;
-import com.yang.domian.entity.Voucher;
+import com.yang.domain.dto.Result;
+import com.yang.domain.entity.Voucher;
 import com.yang.service.IVoucherService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 
 import static com.yang.Constants.OptTypeConstant.ADD;
-import static com.yang.Constants.OptTypeConstant.UPLOAD;
 
 /**
  * <p>

@@ -3,7 +3,7 @@ package com.yang.controller;
 
 import com.yang.annotation.AccessLimit;
 import com.yang.annotation.OptLogger;
-import com.yang.domian.dto.Result;
+import com.yang.domain.dto.Result;
 import com.yang.service.IFollowService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

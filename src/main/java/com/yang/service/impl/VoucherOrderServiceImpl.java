@@ -1,9 +1,9 @@
 package com.yang.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
-import com.yang.domian.dto.Result;
+import com.yang.domain.dto.Result;
 
-import com.yang.domian.entity.VoucherOrder;
+import com.yang.domain.entity.VoucherOrder;
 import com.yang.mapper.SeckillVoucherMapper;
 import com.yang.mapper.VoucherOrderMapper;
 import com.yang.service.IVoucherOrderService;

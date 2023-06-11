@@ -1,13 +1,14 @@
 package com.yang.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.util.StrUtil;
-import com.yang.domian.dto.Result;
-import com.yang.domian.dto.ScrollResult;
-import com.yang.domian.dto.UserDTO;
-import com.yang.domian.entity.Blog;
-import com.yang.domian.entity.Follow;
-import com.yang.domian.entity.User;
+import com.yang.domain.dto.Result;
+import com.yang.domain.dto.ScrollResult;
+import com.yang.domain.dto.UserDTO;
+import com.yang.domain.entity.Blog;
+import com.yang.domain.entity.Follow;
+import com.yang.domain.entity.User;
 import com.yang.enums.AppHttpCodeEnum;
 import com.yang.mapper.BlogMapper;
 import com.yang.mapper.FollowMapper;
@@ -20,10 +21,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import static com.yang.Constants.RedisConstants.BLOG_LIKED_KEY;
 import static com.yang.Constants.RedisConstants.FEED_KEY;
@@ -43,11 +41,11 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
     @Resource
     private IUserService userService;
     @Resource
-    private StringRedisTemplate stringRedisTemplate;
-    @Resource
     private BlogMapper blogMapper;
     @Resource
     private FollowMapper followMapper;
+    @Resource
+    private StringRedisTemplate stringRedisTemplate;
 
 
     @Override
@@ -55,12 +53,9 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
         //1.根据id查询blog
         Blog blog = getById(id);
         //2.判断是否存在
-        if (blog == null){
-            return Result.fail(AppHttpCodeEnum.BLOG_NULL);
-        }
+        Assert.isFalse(blog == null, String.valueOf(AppHttpCodeEnum.BLOG_NULL));
         //3.查询blog的用户
         queryBlogUser(blog);
-
         //4.判断当前用户有没有对这篇博客点过攒
         isBlogLiked(blog);
 
@@ -93,7 +88,6 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
         //2.判断是否点过赞
         String key = BLOG_LIKED_KEY + blog.getId();
         Double score = stringRedisTemplate.opsForZSet().score(key, userId.toString());
-
         blog.setIsLike(score!=null);
     }
 
@@ -105,7 +99,6 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
         //2.拿到key,判断当前用户是否已经点赞
         String key = BLOG_LIKED_KEY + id;
         Double scope = stringRedisTemplate.opsForZSet().score(key, userId.toString());
-
         //3.没有点赞，就执行点赞逻辑
         if (scope == null){
             //3.1数据库点赞数+1
@@ -148,6 +141,7 @@ public class BlogServiceImpl extends ServiceImpl<BlogMapper, Blog> implements IB
             Long id = follow.getUserId();
             //推送到用户的收件箱
             String key = FEED_KEY + id;
+
             stringRedisTemplate.opsForZSet().add(key,blog.getId().toString(),System.currentTimeMillis());
         }
 

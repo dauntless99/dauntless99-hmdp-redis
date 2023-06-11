@@ -1,6 +1,6 @@
 package com.yang.service.impl;
 
-import com.yang.domian.entity.BlogComments;
+import com.yang.domain.entity.BlogComments;
 import com.yang.mapper.BlogCommentsMapper;
 import com.yang.service.IBlogCommentsService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;

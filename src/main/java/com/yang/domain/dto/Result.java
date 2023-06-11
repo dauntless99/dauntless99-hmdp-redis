@@ -1,4 +1,4 @@
-package com.yang.domian.dto;
+package com.yang.domain.dto;
 
 import com.yang.enums.AppHttpCodeEnum;
 import lombok.AllArgsConstructor;

@@ -1,7 +1,6 @@
-package com.yang.domian.entity;
+package com.yang.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -17,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * <p>
- * 店铺实体类
+ * 优惠券订单实体类
  * </p>
  *
  * @author yang
@@ -26,83 +25,64 @@ import java.time.LocalDateTime;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@TableName("tb_shop")
-public class Shop implements Serializable {
+@TableName("tb_voucher_order")
+public class VoucherOrder implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     /**
      * 主键
      */
-    @TableId(value = "id", type = IdType.AUTO)
+    @TableId(value = "id", type = IdType.INPUT)
     private Long id;
 
     /**
-     * 商铺名称
+     * 下单的用户id
      */
-    private String name;
+    private Long userId;
 
     /**
-     * 商铺类型的id
+     * 购买的代金券id
      */
-    private Long typeId;
+    private Long voucherId;
 
     /**
-     * 商铺图片，多个图片以','隔开
+     * 支付方式 1：余额支付；2：支付宝；3：微信
      */
-    private String images;
+    private Integer payType;
 
     /**
-     * 商圈，例如陆家嘴
+     * 订单状态，1：未支付；2：已支付；3：已核销；4：已取消；5：退款中；6：已退款
      */
-    private String area;
+    private Integer status;
 
     /**
-     * 地址
-     */
-    private String address;
-
-    /**
-     * 经度
-     */
-    private Double x;
-
-    /**
-     * 维度
-     */
-    private Double y;
-
-    /**
-     * 均价，取整数
-     */
-    private Long avgPrice;
-
-    /**
-     * 销量
-     */
-    private Integer sold;
-
-    /**
-     * 评论数量
-     */
-    private Integer comments;
-
-    /**
-     * 评分，1~5分，乘10保存，避免小数
-     */
-    private Integer score;
-
-    /**
-     * 营业时间，例如 10:00-22:00
-     */
-    private String openHours;
-
-    /**
-     * 创建时间
+     * 下单时间
      */
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     private LocalDateTime createTime;
+
+    /**
+     * 支付时间
+     */
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    private LocalDateTime payTime;
+
+    /**
+     * 核销时间
+     */
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    private LocalDateTime useTime;
+
+    /**
+     * 退款时间
+     */
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    private LocalDateTime refundTime;
 
     /**
      * 更新时间
@@ -112,6 +92,4 @@ public class Shop implements Serializable {
     private LocalDateTime updateTime;
 
 
-    @TableField(exist = false)
-    private Double distance;
 }

@@ -1,7 +1,7 @@
 package com.yang.service;
 
-import com.yang.domian.dto.Result;
-import com.yang.domian.entity.ShopType;
+import com.yang.domain.dto.Result;
+import com.yang.domain.entity.ShopType;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 

@@ -2,7 +2,7 @@ package com.yang.filter;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
-import com.yang.domian.dto.UserDTO;
+import com.yang.domain.dto.UserDTO;
 import com.yang.utils.UserHolder;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.servlet.HandlerInterceptor;

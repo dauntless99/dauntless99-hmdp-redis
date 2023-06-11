@@ -1,9 +1,9 @@
 package com.yang.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.yang.domian.dto.LoginFormDTO;
-import com.yang.domian.dto.Result;
-import com.yang.domian.entity.User;
+import com.yang.domain.dto.LoginFormDTO;
+import com.yang.domain.dto.Result;
+import com.yang.domain.entity.User;
 
 import javax.servlet.http.HttpSession;
 

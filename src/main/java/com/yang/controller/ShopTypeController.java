@@ -1,7 +1,7 @@
 package com.yang.controller;
 
 
-import com.yang.domian.dto.Result;
+import com.yang.domain.dto.Result;
 import com.yang.service.IShopTypeService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

@@ -1,6 +1,6 @@
 package com.yang.utils;
 
-import com.yang.domian.dto.UserDTO;
+import com.yang.domain.dto.UserDTO;
 
 /**
  * <p>

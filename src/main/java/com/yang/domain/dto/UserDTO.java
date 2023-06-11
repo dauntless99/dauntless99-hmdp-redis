@@ -1,4 +1,4 @@
-package com.yang.domian.dto;
+package com.yang.domain.dto;
 
 import lombok.Data;
 

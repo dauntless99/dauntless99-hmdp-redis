@@ -1,9 +1,9 @@
 package com.yang;
 
 
-import com.yang.domian.entity.Blog;
-import com.yang.domian.entity.Shop;
-import com.yang.domian.entity.Voucher;
+import com.yang.domain.entity.Blog;
+import com.yang.domain.entity.Shop;
+import com.yang.domain.entity.Voucher;
 import com.yang.mapper.BlogMapper;
 import com.yang.mapper.VoucherMapper;
 import com.yang.service.IShopService;

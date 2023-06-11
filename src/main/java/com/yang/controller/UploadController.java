@@ -3,7 +3,7 @@ package com.yang.controller;
 import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
 import com.yang.annotation.OptLogger;
-import com.yang.domian.dto.Result;
+import com.yang.domain.dto.Result;
 import com.yang.Constants.SystemConstants;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;

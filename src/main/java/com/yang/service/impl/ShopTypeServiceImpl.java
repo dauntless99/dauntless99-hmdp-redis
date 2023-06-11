@@ -2,8 +2,8 @@ package com.yang.service.impl;
 
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
-import com.yang.domian.dto.Result;
-import com.yang.domian.entity.ShopType;
+import com.yang.domain.dto.Result;
+import com.yang.domain.entity.ShopType;
 import com.yang.mapper.ShopTypeMapper;
 import com.yang.service.IShopTypeService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;

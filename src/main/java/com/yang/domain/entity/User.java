@@ -1,4 +1,4 @@
-package com.yang.domian.entity;
+package com.yang.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * <p>
- * 优惠券订单实体类
+ * 用户实体类
  * </p>
  *
  * @author yang
@@ -25,64 +25,43 @@ import java.time.LocalDateTime;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@TableName("tb_voucher_order")
-public class VoucherOrder implements Serializable {
+@TableName("tb_user")
+public class User implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     /**
      * 主键
      */
-    @TableId(value = "id", type = IdType.INPUT)
+    @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
     /**
-     * 下单的用户id
+     * 手机号码
      */
-    private Long userId;
+    private String phone;
 
     /**
-     * 购买的代金券id
+     * 密码，加密存储
      */
-    private Long voucherId;
+    private String password;
 
     /**
-     * 支付方式 1：余额支付；2：支付宝；3：微信
+     * 昵称，默认是随机字符
      */
-    private Integer payType;
+    private String nickName;
 
     /**
-     * 订单状态，1：未支付；2：已支付；3：已核销；4：已取消；5：退款中；6：已退款
+     * 用户头像
      */
-    private Integer status;
+    private String icon = "";
 
     /**
-     * 下单时间
+     * 创建时间
      */
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     private LocalDateTime createTime;
-
-    /**
-     * 支付时间
-     */
-    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-    @JsonSerialize(using = LocalDateTimeSerializer.class)
-    private LocalDateTime payTime;
-
-    /**
-     * 核销时间
-     */
-    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-    @JsonSerialize(using = LocalDateTimeSerializer.class)
-    private LocalDateTime useTime;
-
-    /**
-     * 退款时间
-     */
-    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-    @JsonSerialize(using = LocalDateTimeSerializer.class)
-    private LocalDateTime refundTime;
 
     /**
      * 更新时间

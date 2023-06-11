@@ -1,6 +1,7 @@
-package com.yang.domian.entity;
+package com.yang.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -16,7 +17,7 @@ import java.time.LocalDateTime;
 
 /**
  * <p>
- * 秒杀优惠券表，与优惠券是一对一关系
+ * 店铺实体类
  * </p>
  *
  * @author yang
@@ -25,21 +26,76 @@ import java.time.LocalDateTime;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@TableName("tb_seckill_voucher")
-public class SeckillVoucher implements Serializable {
+@TableName("tb_shop")
+public class Shop implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     /**
-     * 关联的优惠券的id
+     * 主键
      */
-    @TableId(value = "voucher_id", type = IdType.INPUT)
-    private Long voucherId;
+    @TableId(value = "id", type = IdType.AUTO)
+    private Long id;
 
     /**
-     * 库存
+     * 商铺名称
      */
-    private Integer stock;
+    private String name;
+
+    /**
+     * 商铺类型的id
+     */
+    private Long typeId;
+
+    /**
+     * 商铺图片，多个图片以','隔开
+     */
+    private String images;
+
+    /**
+     * 商圈，例如陆家嘴
+     */
+    private String area;
+
+    /**
+     * 地址
+     */
+    private String address;
+
+    /**
+     * 经度
+     */
+    private Double x;
+
+    /**
+     * 维度
+     */
+    private Double y;
+
+    /**
+     * 均价，取整数
+     */
+    private Long avgPrice;
+
+    /**
+     * 销量
+     */
+    private Integer sold;
+
+    /**
+     * 评论数量
+     */
+    private Integer comments;
+
+    /**
+     * 评分，1~5分，乘10保存，避免小数
+     */
+    private Integer score;
+
+    /**
+     * 营业时间，例如 10:00-22:00
+     */
+    private String openHours;
 
     /**
      * 创建时间
@@ -49,20 +105,6 @@ public class SeckillVoucher implements Serializable {
     private LocalDateTime createTime;
 
     /**
-     * 生效时间
-     */
-    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-    @JsonSerialize(using = LocalDateTimeSerializer.class)
-    private LocalDateTime beginTime;
-
-    /**
-     * 失效时间
-     */
-    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-    @JsonSerialize(using = LocalDateTimeSerializer.class)
-    private LocalDateTime endTime;
-
-    /**
      * 更新时间
      */
     @JsonDeserialize(using = LocalDateTimeDeserializer.class)
@@ -70,4 +112,6 @@ public class SeckillVoucher implements Serializable {
     private LocalDateTime updateTime;
 
 
+    @TableField(exist = false)
+    private Double distance;
 }

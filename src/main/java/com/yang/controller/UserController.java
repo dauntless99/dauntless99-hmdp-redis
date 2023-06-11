@@ -4,12 +4,12 @@ package com.yang.controller;
 import cn.hutool.core.bean.BeanUtil;
 
 import com.yang.annotation.OptLogger;
-import com.yang.domian.dto.LoginFormDTO;
-import com.yang.domian.dto.Result;
-import com.yang.domian.dto.UserDTO;
+import com.yang.domain.dto.LoginFormDTO;
+import com.yang.domain.dto.Result;
+import com.yang.domain.dto.UserDTO;
 
-import com.yang.domian.entity.User;
-import com.yang.domian.entity.UserInfo;
+import com.yang.domain.entity.User;
+import com.yang.domain.entity.UserInfo;
 
 import com.yang.service.IUserInfoService;
 import com.yang.service.IUserService;
@@ -24,7 +24,6 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpSession;
 
 import static com.yang.Constants.OptTypeConstant.KICK;
-import static com.yang.Constants.OptTypeConstant.UPLOAD;
 
 
 /**

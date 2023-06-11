@@ -1,7 +1,6 @@
-package com.yang.domian.entity;
+package com.yang.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
@@ -17,7 +16,7 @@ import java.time.LocalDateTime;
 
 /**
  * <p>
- * 优惠券实体类
+ * 秒杀优惠券表，与优惠券是一对一关系
  * </p>
  *
  * @author yang
@@ -26,77 +25,21 @@ import java.time.LocalDateTime;
 @Data
 @EqualsAndHashCode(callSuper = false)
 @Accessors(chain = true)
-@TableName("tb_voucher")
-public class Voucher implements Serializable {
+@TableName("tb_seckill_voucher")
+public class SeckillVoucher implements Serializable {
 
     private static final long serialVersionUID = 1L;
 
     /**
-     * 主键
+     * 关联的优惠券的id
      */
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
+    @TableId(value = "voucher_id", type = IdType.INPUT)
+    private Long voucherId;
 
-    /**
-     * 商铺id
-     */
-    private Long shopId;
-
-    /**
-     * 代金券标题
-     */
-    private String title;
-
-    /**
-     * 副标题
-     */
-    private String subTitle;
-
-    /**
-     * 使用规则
-     */
-    private String rules;
-
-    /**
-     * 支付金额
-     */
-    private Long payValue;
-
-    /**
-     * 抵扣金额
-     */
-    private Long actualValue;
-
-    /**
-     * 优惠券类型
-     */
-    private Integer type;
-
-    /**
-     * 优惠券类型
-     */
-    private Integer status;
     /**
      * 库存
      */
-    @TableField(exist = false)
     private Integer stock;
-
-    /**
-     * 生效时间
-     */
-    @TableField(exist = false)
-    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-    @JsonSerialize(using = LocalDateTimeSerializer.class)
-    private LocalDateTime beginTime;
-
-    /**
-     * 失效时间
-     */
-    @TableField(exist = false)
-    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
-    @JsonSerialize(using = LocalDateTimeSerializer.class)
-    private LocalDateTime endTime;
 
     /**
      * 创建时间
@@ -105,6 +48,19 @@ public class Voucher implements Serializable {
     @JsonSerialize(using = LocalDateTimeSerializer.class)
     private LocalDateTime createTime;
 
+    /**
+     * 生效时间
+     */
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    private LocalDateTime beginTime;
+
+    /**
+     * 失效时间
+     */
+    @JsonDeserialize(using = LocalDateTimeDeserializer.class)
+    @JsonSerialize(using = LocalDateTimeSerializer.class)
+    private LocalDateTime endTime;
 
     /**
      * 更新时间

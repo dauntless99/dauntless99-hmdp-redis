@@ -1,7 +1,7 @@
 package com.yang.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.yang.domian.entity.VoucherOrder;
+import com.yang.domain.entity.VoucherOrder;
 import org.apache.ibatis.annotations.Param;
 
 /**

@@ -1,7 +1,7 @@
 package com.yang.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.yang.domian.entity.ShopType;
+import com.yang.domain.entity.ShopType;
 
 import java.util.List;
 
