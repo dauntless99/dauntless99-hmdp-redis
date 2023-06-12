@@ -94,18 +94,18 @@ public class OptLogAspect {
         // 操作描述
         operationLog.setDescription(apiOperation.value());
         // 请求参数
-        if (joinPoint.getArgs()[0] instanceof MultipartFile) {
-            operationLog.setParams(((MultipartFile) joinPoint.getArgs()[0]).getOriginalFilename());
-        } else {
-            operationLog.setParams(JSON.toJSONString(joinPoint.getArgs()));
-        }
+        operationLog.setParams(JSON.toJSONString(joinPoint.getArgs()));
+//        if (joinPoint.getArgs()[0] instanceof MultipartFile) {
+//            operationLog.setParams(((MultipartFile) joinPoint.getArgs()[0]).getOriginalFilename());
+//        } else {
+//            operationLog.setParams(JSON.toJSONString(joinPoint.getArgs()));
+//        }
         // 请求方式
         operationLog.setMethod(Objects.requireNonNull(request).getMethod());
         // 返回数据
         operationLog.setData(JSON.toJSONString(result));
         // 请求用户ID
         Assert.isFalse(UserHolder.getUser()==null,"用户未登录！");
-
         operationLog.setUserId(UserHolder.getUser().getId());
         // 请求用户昵称
         operationLog.setNickname(UserHolder.getUser().getNickName());

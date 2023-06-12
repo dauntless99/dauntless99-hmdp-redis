@@ -60,7 +60,7 @@ public class FollowController {
      * @param followUserId 用户id
      * @return 共同关注的用户id
      */
-    @GetMapping("commom/{id}")
+    @GetMapping("common/{id}")
     @ApiOperation(value = "共同关注功能")
     public Result followCommons(@PathVariable("id") Long followUserId){
         return followService.followCommons(followUserId);

@@ -55,8 +55,7 @@ public class RefreshTokenInterceptor implements HandlerInterceptor {
 
         //6.存入到ThreadLocal，刷新token有效期
         UserHolder.saveUser(userDTO);
-        stringRedisTemplate.expire(key,LOGIN_USER_TTL,TimeUnit.SECONDS);
-
+        stringRedisTemplate.expire(key,LOGIN_USER_TTL,TimeUnit.MINUTES);
         //7.放行
         return true;
     }

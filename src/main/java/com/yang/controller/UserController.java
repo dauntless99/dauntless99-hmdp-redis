@@ -79,7 +79,9 @@ public class UserController {
     @OptLogger(value = KICK)
     @ApiOperation(value = "用户登出功能")
     public Result logout(){
+
         UserHolder.removeUser();
+
         return Result.ok();
     }
 

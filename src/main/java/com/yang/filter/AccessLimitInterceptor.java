@@ -16,8 +16,8 @@ import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 
 /**
+ * 第三个拦截器，对于某些操作进行限流
  * Redis拦截器
- *
  * @author yang
  */
 @Slf4j

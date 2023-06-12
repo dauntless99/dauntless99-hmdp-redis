@@ -29,6 +29,10 @@ import java.time.LocalDateTime;
 @TableName("tb_blog")
 public class Blog implements Serializable {
 
+    public Blog(Long id, Integer liked) {
+        this.id = id;
+        this.liked = liked;
+    }
     private static final long serialVersionUID = 1L;
 
     /**
