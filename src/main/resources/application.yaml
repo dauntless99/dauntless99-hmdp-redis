@@ -9,7 +9,7 @@ spring:
     username: root
     password: root
   redis:
-    host: 124.223.174.56 #主机名
+    host: 47.120.2.158 #主机名
     port: 6379 #端口
     password: Yang2162325525 #密码
     lettuce:
@@ -19,7 +19,7 @@ spring:
         min-idle: 1
         time-between-eviction-runs: 10s
   rabbitmq:
-    host: 124.223.174.56 #主机名
+    host: 47.120.2.158 #主机名
     port: 5672 #端口
     virtual-host: / #虚拟主机
     username: root #用户名

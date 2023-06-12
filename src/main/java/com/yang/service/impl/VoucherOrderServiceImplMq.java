@@ -81,7 +81,7 @@ public class VoucherOrderServiceImplMq extends ServiceImpl<VoucherOrderMapper, V
         voucherOrder.setId(orderId);
 
         //6.将信息保存到rabbitMQ当中
-        rabbitTemplate.convertAndSend("simple.queue",voucherOrder);
+        rabbitTemplate.convertAndSend("order.queue",voucherOrder);
 
         return Result.ok(orderId);
     }

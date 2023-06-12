@@ -33,9 +33,9 @@ public class OrderListener {
     private SeckillVoucherMapper seckillVoucherMapper;
 
 
-    @RabbitListener(queues = "simple.queue")
+    @RabbitListener(queues = "order.queue")
     public void createVoucherOrder(VoucherOrder voucherOrder) {
-        log.debug("监听到消息，开始创建订单");
+        System.out.println("监听到消息，开始创建订单");
         Long userId = voucherOrder.getUserId();
         Long voucherId = voucherOrder.getVoucherId();
         // 创建分布式锁对象
