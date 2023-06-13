@@ -62,6 +62,7 @@ public class ExceptionLogAspect {
         HttpServletRequest request = Objects.requireNonNull(attributes).getRequest();
         // 获取操作
         Api api = (Api) signature.getDeclaringType().getAnnotation(Api.class);
+
         ApiOperation apiOperation = method.getAnnotation(ApiOperation.class);
         ExceptionLog exceptionLog = new ExceptionLog();
         // 异常模块

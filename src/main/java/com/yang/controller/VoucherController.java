@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 
-import static com.yang.Constants.OptTypeConstant.ADD;
+import static com.yang.Constants.OptTypeConstants.ADD;
 
 /**
  * <p>

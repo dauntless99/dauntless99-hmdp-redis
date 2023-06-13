@@ -15,8 +15,8 @@ import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
 
-import static com.yang.Constants.OptTypeConstant.DELETE;
-import static com.yang.Constants.OptTypeConstant.UPLOAD;
+import static com.yang.Constants.OptTypeConstants.DELETE;
+import static com.yang.Constants.OptTypeConstants.UPLOAD;
 
 /**
  * <p>

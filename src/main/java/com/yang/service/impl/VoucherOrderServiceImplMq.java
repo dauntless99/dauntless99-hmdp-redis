@@ -17,6 +17,7 @@ import javax.annotation.Resource;
 import java.util.Collections;
 import java.util.Objects;
 
+import static com.yang.Constants.RabbitMqConstants.ORDER_QUEUE;
 import static com.yang.enums.AppHttpCodeEnum.ORDER_EXISTS;
 import static com.yang.enums.AppHttpCodeEnum.STOCK_NULL;
 
@@ -81,7 +82,7 @@ public class VoucherOrderServiceImplMq extends ServiceImpl<VoucherOrderMapper, V
         voucherOrder.setId(orderId);
 
         //6.将信息保存到rabbitMQ当中
-        rabbitTemplate.convertAndSend("order.queue",voucherOrder);
+        rabbitTemplate.convertAndSend(ORDER_QUEUE,voucherOrder);
 
         return Result.ok(orderId);
     }

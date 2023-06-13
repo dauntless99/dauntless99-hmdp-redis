@@ -14,6 +14,7 @@ import com.yang.utils.SimpleRedisLock;
 import com.yang.Constants.SystemConstants;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.data.geo.Distance;
 import org.springframework.data.geo.GeoResult;
 import org.springframework.data.geo.GeoResults;
@@ -24,6 +25,9 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+
+import static com.yang.Constants.RabbitMqConstants.SHOP_EDIT_KEY;
+import static com.yang.Constants.RabbitMqConstants.SHOP_TOPIC;
 import static com.yang.Constants.RedisConstants.*;
 
 
@@ -46,6 +50,8 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
     private ShopMapper shopMapper;
     @Resource
     private RedissonClient redissonClient;
+    @Resource
+    private RabbitTemplate rabbitTemplate;
 
 
     @Override
@@ -116,7 +122,7 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
     public Result updateShopByRedisson(Shop shop){
 
         if (shop == null){
-            return Result.fail("店铺不能为空");
+            return Result.fail(AppHttpCodeEnum.SHOP_NULL_EXIT);
         }
         Long shopId = shop.getId();
 
@@ -140,6 +146,19 @@ public class ShopServiceImpl extends ServiceImpl<ShopMapper, Shop> implements IS
             lock.unlock();
         }
 
+    }
+
+    public Result updateMq(Shop shop){
+        if (shop == null){
+            return Result.fail(AppHttpCodeEnum.SHOP_NULL_EXIT);
+        }
+        Long shopId = shop.getId();
+        //修改消息
+        updateById(shop);
+        //发送消息
+        rabbitTemplate.convertAndSend(SHOP_TOPIC,SHOP_EDIT_KEY,shop.getId());
+
+        return Result.ok();
     }
 
 

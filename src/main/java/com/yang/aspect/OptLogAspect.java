@@ -95,11 +95,6 @@ public class OptLogAspect {
         operationLog.setDescription(apiOperation.value());
         // 请求参数
         operationLog.setParams(JSON.toJSONString(joinPoint.getArgs()));
-//        if (joinPoint.getArgs()[0] instanceof MultipartFile) {
-//            operationLog.setParams(((MultipartFile) joinPoint.getArgs()[0]).getOriginalFilename());
-//        } else {
-//            operationLog.setParams(JSON.toJSONString(joinPoint.getArgs()));
-//        }
         // 请求方式
         operationLog.setMethod(Objects.requireNonNull(request).getMethod());
         // 返回数据

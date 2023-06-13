@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpSession;
 
-import static com.yang.Constants.OptTypeConstant.KICK;
+import static com.yang.Constants.OptTypeConstants.KICK;
 
 
 /**

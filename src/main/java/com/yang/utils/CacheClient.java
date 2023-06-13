@@ -6,6 +6,7 @@ import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.yang.domain.dto.RedisData;
 import lombok.extern.slf4j.Slf4j;
+import org.redisson.api.RBloomFilter;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
@@ -33,6 +34,9 @@ import static com.yang.Constants.RedisConstants.*;
 public class CacheClient {
 
     @Resource
+    private RBloomFilter<String> orderBloomFilter;
+
+    @Resource
     private StringRedisTemplate stringRedisTemplate;
 
     private static final ExecutorService CACHE_REBUILD_EXECUTOR = Executors.newFixedThreadPool(10);
@@ -47,6 +51,11 @@ public class CacheClient {
     public void set(String key, Object value, Long time, TimeUnit unit){
 
         stringRedisTemplate.opsForValue().set(key, JSONUtil.toJsonStr(value),time,unit);
+
+        //添加到布隆过滤器
+        log.info("添加到布隆过滤器:{}",key);
+
+        orderBloomFilter.add(key);
     }
 
     /**
@@ -65,6 +74,11 @@ public class CacheClient {
 
         //3.写入redis
         stringRedisTemplate.opsForValue().set(key,JSONUtil.toJsonStr(redisData));
+
+        //4.添加到布隆过滤器
+        log.info("添加到布隆过滤器:{}",key);
+
+        orderBloomFilter.add(key);
     }
 
 
@@ -254,7 +268,32 @@ public class CacheClient {
      */
     public <R,ID> R queryWithBloomFilterUtil
     (String keyPrefix, ID id, Class<R> type, Function<ID,R> dbFallback,Long time,TimeUnit unit){
-        //TODO 功能未完成
+        //拼接出key
+        String key = keyPrefix + id;
+        //根据布隆过滤器判断是否存在
+        if (orderBloomFilter.contains(key)){
+            //查询缓存
+            String valueJson = stringRedisTemplate.opsForValue().get(key);
+
+            //缓存命中，直接返回
+            if (StrUtil.isNotBlank(valueJson)){
+                return JSONUtil.toBean(valueJson,type);
+            }
+
+            //未命中，查询数据库
+            R data = dbFallback.apply(id);
+
+            //数据库没命中
+            if (data == null){
+                return null;
+            }
+            //写入redis
+            set(key,data,CACHE_NULL_TTL,TimeUnit.MINUTES);
+
+            return data;
+        }
+
+        
         return null;
     }
 

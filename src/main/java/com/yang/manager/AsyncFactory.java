@@ -11,7 +11,6 @@ import java.util.TimerTask;
 
 /**
  * 异步工厂（产生任务用）
- * TODO
  * @author yang
  */
 public class AsyncFactory {
@@ -45,5 +44,7 @@ public class AsyncFactory {
             }
         };
     }
+
+
 
 }

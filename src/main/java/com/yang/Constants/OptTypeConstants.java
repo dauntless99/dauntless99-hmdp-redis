@@ -5,7 +5,7 @@ package com.yang.Constants;
  *
  * @author yang
  */
-public class OptTypeConstant {
+public class OptTypeConstants {
 
     /**
      * 添加

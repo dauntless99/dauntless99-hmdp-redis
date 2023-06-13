@@ -1,6 +1,8 @@
 package com.yang.listener;
 import cn.hutool.json.JSONUtil;
 import com.yang.domain.entity.VoucherOrder;
+import com.yang.manager.AsyncFactory;
+import com.yang.manager.AsyncManager;
 import com.yang.mapper.SeckillVoucherMapper;
 import com.yang.service.IVoucherOrderServiceMq;
 import lombok.extern.slf4j.Slf4j;
@@ -11,7 +13,10 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.util.TimerTask;
 import java.util.concurrent.TimeUnit;
+
+import static com.yang.Constants.RabbitMqConstants.ORDER_QUEUE;
 
 /**
  * <p>
@@ -33,7 +38,7 @@ public class OrderListener {
     private SeckillVoucherMapper seckillVoucherMapper;
 
 
-    @RabbitListener(queues = "order.queue")
+    @RabbitListener(queues = ORDER_QUEUE)
     public void createVoucherOrder(VoucherOrder voucherOrder) {
         System.out.println("监听到消息，开始创建订单");
         Long userId = voucherOrder.getUserId();

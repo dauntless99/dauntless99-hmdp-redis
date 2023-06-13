@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import javax.annotation.Resource;
-import static com.yang.Constants.OptTypeConstant.ADD;
+import static com.yang.Constants.OptTypeConstants.ADD;
 
 /**
  * <p>
