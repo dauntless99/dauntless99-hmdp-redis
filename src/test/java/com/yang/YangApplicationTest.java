@@ -1,6 +1,7 @@
 package com.yang;
 
 
+import com.yang.config.RedisBloomFilter;
 import com.yang.domain.entity.Blog;
 import com.yang.domain.entity.Shop;
 import com.yang.domain.entity.Voucher;
@@ -9,6 +10,7 @@ import com.yang.mapper.VoucherMapper;
 import com.yang.service.IShopService;
 import com.yang.service.IVoucherService;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.geo.Point;
 import org.springframework.data.redis.connection.RedisGeoCommands;
@@ -21,7 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import static com.yang.Constants.RedisConstants.SHOP_GEO_KEY;
+import static com.yang.constants.RedisConstants.SHOP_GEO_KEY;
 
 
 @SpringBootTest
@@ -34,9 +36,11 @@ public class YangApplicationTest {
     private StringRedisTemplate stringRedisTemplate;
     @Resource
     private VoucherMapper voucherMapper;
-
     @Resource
     private IVoucherService voucherService;
+    @Autowired
+    private RedisBloomFilter<Long> redisBloomFilter;
+
 
     @Test
     public void add(){
@@ -98,5 +102,14 @@ public class YangApplicationTest {
             }
             stringRedisTemplate.opsForGeo().add(key, locations);
         }
+    }
+
+    @Test
+    public void get() {
+
+        System.out.println(redisBloomFilter.exist(14L));
+
+        System.out.println(redisBloomFilter.exist(15L));
+
     }
 }

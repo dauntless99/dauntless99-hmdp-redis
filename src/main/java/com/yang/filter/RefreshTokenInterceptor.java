@@ -12,8 +12,8 @@ import javax.servlet.http.HttpServletResponse;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import static com.yang.Constants.RedisConstants.LOGIN_USER_KEY;
-import static com.yang.Constants.RedisConstants.LOGIN_USER_TTL;
+import static com.yang.constants.RedisConstants.LOGIN_USER_KEY;
+import static com.yang.constants.RedisConstants.LOGIN_USER_TTL;
 
 /**
  * <p>
@@ -55,6 +55,7 @@ public class RefreshTokenInterceptor implements HandlerInterceptor {
 
         //6.存入到ThreadLocal，刷新token有效期
         UserHolder.saveUser(userDTO);
+
         stringRedisTemplate.expire(key,LOGIN_USER_TTL,TimeUnit.MINUTES);
         //7.放行
         return true;

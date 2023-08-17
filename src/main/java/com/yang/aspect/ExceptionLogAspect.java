@@ -4,8 +4,8 @@ package com.yang.aspect;
 
 import com.alibaba.fastjson2.JSON;
 import com.yang.domain.entity.ExceptionLog;
-import com.yang.manager.AsyncFactory;
-import com.yang.manager.AsyncManager;
+import com.yang.asynLog.AsyncFactory;
+import com.yang.asynLog.AsyncManager;
 import com.yang.utils.IpUtils;
 import com.yang.utils.UserAgentUtils;
 import io.swagger.annotations.Api;
@@ -26,9 +26,11 @@ import java.time.LocalDateTime;
 import java.util.*;
 
 /**
+ * <p>
  * AOP记录异常日志
- * TODO
+ * </p>
  * @author yang
+ * @date 2023/6/25
  */
 @Aspect
 @Component
@@ -50,55 +52,38 @@ public class ExceptionLogAspect {
      */
     @AfterThrowing(pointcut = "exceptionLogPointCut()", throwing = "e")
     public void doAfterThrowing(JoinPoint joinPoint, Throwable e) {
-
-        System.err.println(Arrays.toString(joinPoint.getArgs()));
-
-        // 从切面织入点处通过反射机制获取织入点处的方法
+        // 获取实体类参数
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
-        // 获取切入点所在的方法
         Method method = signature.getMethod();
-        // 获取request
         ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
         HttpServletRequest request = Objects.requireNonNull(attributes).getRequest();
-        // 获取操作
         Api api = (Api) signature.getDeclaringType().getAnnotation(Api.class);
-
         ApiOperation apiOperation = method.getAnnotation(ApiOperation.class);
-        ExceptionLog exceptionLog = new ExceptionLog();
-        // 异常模块
-        exceptionLog.setModule(api.tags()[0]);
-        // 请求URI
-        exceptionLog.setUri(request.getRequestURI());
-        // 异常名称
-        exceptionLog.setName(e.getClass().getName());
-        // 操作描述
-        exceptionLog.setDescription(apiOperation.value());
-        // 获取请求的类名
+        Map<String, String> userAgentMap = UserAgentUtils.parseOsAndBrowser(request.getHeader("User-Agent"));
+        String ip = IpUtils.getIpAddress(request);
         String className = joinPoint.getTarget().getClass().getName();
-        // 获取请求的方法名
         String methodName = method.getName();
         methodName = className + "." + methodName;
-        // 异常方法名称
-        exceptionLog.setErrorMethod(methodName);
-        // 异常信息
-        exceptionLog.setMessage(stackTraceToString(e.getClass().getName(), e.getMessage(), e.getStackTrace()));
-        // 请求参数
-        exceptionLog.setParams(JSON.toJSONString(joinPoint.getArgs()));
-        // 请求方式
-        exceptionLog.setRequestMethod(Objects.requireNonNull(request).getMethod());
-        // 操作ip和操作地址
-        String ip = IpUtils.getIpAddress(request);
-        exceptionLog.setIpAddress(ip);
-        exceptionLog.setIpSource(IpUtils.getIpSource(ip));
-        // 操作系统和浏览器
-        Map<String, String> userAgentMap = UserAgentUtils.parseOsAndBrowser(request.getHeader("User-Agent"));
-        exceptionLog.setOs(userAgentMap.get("os"));
-        exceptionLog.setBrowser(userAgentMap.get("browser"));
-        exceptionLog.setCreateTime(LocalDateTime.now());
-        //产生任务，这个任务是将异常保存到数据库
-        TimerTask task = AsyncFactory.recordException(exceptionLog);
-        //异步执行任务
-        AsyncManager.getInstance().execute(task);
+
+        // 封装实体类
+        ExceptionLog exceptionLog = ExceptionLog
+                .builder()
+                .module(api.tags()[0])
+                .uri(request.getRequestURI())
+                .name(e.getClass().getName())
+                .description(apiOperation.value())
+                .errorMethod(methodName)
+                .message(stackTraceToString(e.getClass().getName(), e.getMessage(), e.getStackTrace()))
+                .params(JSON.toJSONString(joinPoint.getArgs()))
+                .requestMethod(Objects.requireNonNull(request).getMethod())
+                .ipAddress(ip)
+                .ipSource(IpUtils.getIpSource(ip))
+                .os(userAgentMap.get("os"))
+                .browser(userAgentMap.get("browser"))
+                .createTime(LocalDateTime.now()).build();
+
+        // 异步保存到数据库
+        AsyncManager.getInstance().execute(AsyncFactory.recordException(exceptionLog));
 
     }
 

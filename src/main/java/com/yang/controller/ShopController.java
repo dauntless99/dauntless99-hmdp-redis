@@ -7,15 +7,17 @@ import com.yang.annotation.OptLogger;
 import com.yang.domain.dto.Result;
 import com.yang.domain.entity.Shop;
 import com.yang.service.IShopService;
-import com.yang.Constants.SystemConstants;
+import com.yang.constants.SystemConstants;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 
-import static com.yang.Constants.OptTypeConstants.ADD;
-import static com.yang.Constants.OptTypeConstants.UPDATE;
+import java.util.List;
+
+import static com.yang.constants.OptTypeConstants.ADD;
+import static com.yang.constants.OptTypeConstants.UPDATE;
 
 /**
  * <p>
@@ -41,7 +43,9 @@ public class ShopController {
     @GetMapping("/{id}")
     @ApiOperation(value = "根据id查询商铺信息")
     public Result queryShopById(@PathVariable("id") Long id) {
-        return shopService.queryShopById(id);
+        Shop shop = shopService.queryShopById(id);
+        return Result.ok(shop);
+
     }
 
     /**
@@ -51,6 +55,7 @@ public class ShopController {
      */
     @PostMapping
     @OptLogger(value = ADD)
+    @ApiOperation(value = "新增店铺信息")
     public Result saveShop(@RequestBody Shop shop) {
         // 写入数据库
         shopService.save(shop);
@@ -64,10 +69,11 @@ public class ShopController {
      * @return 无
      */
     @PutMapping
+    @ApiOperation(value = "修改店铺信息")
     @OptLogger(value = UPDATE)
     public Result updateShop(@RequestBody Shop shop) {
-        // 写入数据库
-        return shopService.updateShop(shop);
+        shopService.updateShop(shop);
+        return Result.ok();
     }
 
 
@@ -107,6 +113,8 @@ public class ShopController {
             @RequestParam(value = "x", required = false) Double x,
             @RequestParam(value = "y", required = false) Double y
     ) {
-        return shopService.queryShopByType(typeId, current, x, y);
+        List<Shop> shops = shopService.queryShopByType(typeId, current, x, y);
+
+        return Result.ok(shops);
     }
 }

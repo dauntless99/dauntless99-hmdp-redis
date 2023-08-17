@@ -1,6 +1,6 @@
 package com.yang.config;
 
-import com.yang.Constants.ThreadPoolProperties;
+import com.yang.config.Properties.ThreadPoolProperties;
 import com.yang.utils.ThreadUtils;
 import org.apache.commons.lang3.concurrent.BasicThreadFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,11 +12,12 @@ import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ThreadPoolExecutor;
 
 /**
+ * <p>
  * 线程池配置
- *
+ * </p>
  * @author yang
- * @date 2022/12/05 11:12
- **/
+ * @date 2023/6/25
+ */
 @Configuration
 public class ThreadPoolConfig {
 
@@ -41,6 +42,7 @@ public class ThreadPoolConfig {
         executor.setKeepAliveSeconds(threadPoolProperties.getKeepAliveSeconds());
         // 线程池对拒绝任务(无线程可用)的处理策略
         executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+
         return executor;
     }
 

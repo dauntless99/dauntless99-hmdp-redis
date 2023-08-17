@@ -7,6 +7,18 @@
     </delete>
 
 <select id="findUserByPhone" resultType="com.yang.domain.entity.User">
-    select * from tb_user where phone=#{phone};
+    select id, phone, nick_name, icon from tb_user where phone=#{phone};
+    </select>
+
+<select id="getUserInFoById" resultType="com.yang.domain.entity.User">
+    select id,nick_name,icon from tb_user where id = #{userId}
+    </select>
+
+
+<select id="selectUsersById" resultType="com.yang.domain.dto.UserDTO">
+    select id, nick_name, icon from tb_user where id in
+    <foreach collection="userIdList" item="userId" open="(" separator="," close=")">
+        #{userId}
+    </foreach>
     </select>
 </mapper>

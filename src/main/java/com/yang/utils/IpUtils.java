@@ -1,14 +1,9 @@
 package com.yang.utils;
 
-import com.yang.exception.ServiceException;
-import org.lionsoul.ip2region.xdb.Searcher;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.util.FileCopyUtils;
-import org.springframework.util.StringUtils;
 
+import org.lionsoul.ip2region.xdb.Searcher;
+import org.springframework.util.StringUtils;
 import javax.servlet.http.HttpServletRequest;
-import java.io.IOException;
-import java.io.InputStream;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.Objects;
@@ -23,18 +18,6 @@ public class IpUtils {
 
     private static Searcher searcher;
 
-//    static {
-//        // 解决项目打包找不到ip2region.xdb
-//        try {
-//            InputStream inputStream = new ClassPathResource("/ipdb/ip2region.xdb").getInputStream();
-//            //将 ip2region.db 转为 ByteArray
-//            byte[] cBuff = FileCopyUtils.copyToByteArray(inputStream);
-//            searcher = Searcher.newWithBuffer(cBuff);
-//        } catch (IOException e) {
-//            throw new ServiceException("ip2region.xdb加载失败");
-//        }
-//
-//    }
 
     /**
      * 在Nginx等代理之后获取用户真实IP地址

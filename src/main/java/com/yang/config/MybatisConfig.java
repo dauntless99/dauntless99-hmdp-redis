@@ -7,10 +7,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
+ * <p>
  * mybatis配置文件
- *
+ * </p>
  * @author yang
- * @since 2022-10-22
+ * @date 2023/6/25
  */
 @Configuration
 public class MybatisConfig {

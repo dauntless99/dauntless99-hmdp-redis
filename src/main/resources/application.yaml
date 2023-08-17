@@ -11,6 +11,7 @@ spring:
   redis:
     host: 47.120.2.158 #主机名
     port: 6379 #端口
+    database: 3 # redis数据库选择（默认为0）
     password: Yang2162325525 #密码
     lettuce:
       pool:
@@ -24,9 +25,17 @@ spring:
     virtual-host: / #虚拟主机
     username: root #用户名
     password: root #密码
+    connection-timeout: 15000
+    publisher-confirm-type: correlated
+    publisher-returns: true
     listener:
       simple:
-        prefetch: 1 #每次获取一条消息，处理完才能获取下一个信息
+        concurrency: 5  # 并发数
+        acknowledge-mode: manual # auto:自动签收、manual:手动签收、none:不签收
+        max-concurrency: 10 # 最大并发数
+        prefetch: 1  # 限流，同一时间只能有一条数据过来
+
+
   jackson:
     default-property-inclusion: non_null # JSON处理时忽略非空字段
 mybatis-plus:
@@ -41,3 +50,24 @@ thread:
     max-pool-size: 10
     queue-capacity: 50
     keep-alive-seconds: 60
+# 布隆过滤器配置
+bloom:
+  filter:
+    filter-name: "bloom:filter"
+    fpp: 0.01
+    expected-insertions: 10000
+## redis分布式锁
+#redis:
+#  lock:
+#    address: 47.120.2.158 # redis的地址
+#    password: Yang2162325525 # redis的密码
+#    database: 15 # 使用的数据库
+#    watimeout: 5 # 获取阻塞时间
+#    leaseTime: 10 # 锁超时释放时间
+
+# 限流模式选择(guava限流：local，redis限流：redis)
+com:
+  yang:
+    limit:
+      type: redis
+

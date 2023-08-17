@@ -1,8 +1,11 @@
 package com.yang.service;
 
 import com.yang.domain.dto.Result;
+import com.yang.domain.dto.UserDTO;
 import com.yang.domain.entity.Follow;
 import com.baomidou.mybatisplus.extension.service.IService;
+
+import java.util.List;
 
 
 /**
@@ -18,16 +21,15 @@ public interface IFollowService extends IService<Follow> {
      * 对传递过来的用户id执行关注或者取关操作
      * @param followUserId 用户id
      * @param isFollow 关注还是取关
-     * @return 操作结果
      */
-    Result follow(Long followUserId, Boolean isFollow);
+    void follow(Long followUserId, Boolean isFollow);
 
     /**
      * 判断当前登录的用户是否关注了
      * @param followUserId 被查询的用户id
      * @return 是否关注
      */
-    Result isFollow(Long followUserId);
+    boolean isFollow(Long followUserId);
 
     /**
      * 共同关注功能
@@ -36,5 +38,5 @@ public interface IFollowService extends IService<Follow> {
      * @param followUserId 用户id
      * @return 共同关注的用户id
      */
-    Result followCommons(Long followUserId);
+    List<UserDTO> followCommons(Long followUserId);
 }

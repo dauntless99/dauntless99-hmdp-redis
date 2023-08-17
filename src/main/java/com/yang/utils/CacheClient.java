@@ -4,40 +4,36 @@ import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.yang.config.RedisBloomFilter;
 import com.yang.domain.dto.RedisData;
 import lombok.extern.slf4j.Slf4j;
-import org.redisson.api.RBloomFilter;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
-
 import javax.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
-
-import static com.yang.Constants.RedisConstants.*;
+import static com.yang.constants.RedisConstants.*;
 
 /**
- * 自定义缓存工具类，包含：
- * 1.将任意Java对象序列化为json并存储在string类型的key中，并且可以设置TTL过期时间
- * 2.将任意Java对象序列化为json并存储在string类型的key中，并且可以设置逻辑过期时间，用于处理缓存击穿问题
- * 3.根据指定的key查询缓存，并反序列化为指定类型，利用缓存空值的方式解决缓存穿透问题
- * 4.根据指定的key查询缓存，并反序列化为指定类型，需要利用逻辑过期解决缓存击穿问题将逻辑进行封装
+ * <p>
+ * 自定义缓存工具类，解决缓存穿透击穿雪崩等问题
+ * </p>
  *
  * @author yang
- * @since 2022-10-22
+ * @date 2023/6/25
  */
 @Slf4j
 @Component
 public class CacheClient {
 
     @Resource
-    private RBloomFilter<String> orderBloomFilter;
+    private StringRedisTemplate stringRedisTemplate;
 
     @Resource
-    private StringRedisTemplate stringRedisTemplate;
+    private RedisBloomFilter<Long> redisBloomFilter;
 
     private static final ExecutorService CACHE_REBUILD_EXECUTOR = Executors.newFixedThreadPool(10);
 
@@ -48,39 +44,22 @@ public class CacheClient {
      * @param time 过期时间
      * @param unit 时间单位
      */
-    public void set(String key, Object value, Long time, TimeUnit unit){
+    public void set(String key, Object value, Long time, TimeUnit unit,boolean isLogicalExpire){
+        if (!isLogicalExpire){
+            stringRedisTemplate.opsForValue().set(key, JSONUtil.toJsonStr(value),time,unit);
+        }else {
+            //1.将传递过来的对象封装成RedisData对象
+            RedisData redisData = new RedisData();
 
-        stringRedisTemplate.opsForValue().set(key, JSONUtil.toJsonStr(value),time,unit);
+            //2.设置值和逻辑过期时间
+            redisData.setData(value);
+            redisData.setExpireTime(LocalDateTime.now().plusSeconds(unit.toSeconds(time)));
 
-        //添加到布隆过滤器
-        log.info("添加到布隆过滤器:{}",key);
+            //3.写入redis
+            stringRedisTemplate.opsForValue().set(key,JSONUtil.toJsonStr(redisData));
+        }
 
-        orderBloomFilter.add(key);
     }
-
-    /**
-     * 写入redis并设置逻辑过期时间
-     * @param key 存储的key
-     * @param value 存储的value
-     * @param time 过期时间
-     * @param unit 时间单位
-     */
-    public void setWithLogicalExpire(String key, Object value, Long time, TimeUnit unit){
-        //1.将传递过来的对象封装成RedisData对象
-        RedisData redisData = new RedisData();
-
-        //2.设置值和逻辑过期时间
-        redisData.setExpireTime(LocalDateTime.now().plusSeconds(unit.toSeconds(time)));
-
-        //3.写入redis
-        stringRedisTemplate.opsForValue().set(key,JSONUtil.toJsonStr(redisData));
-
-        //4.添加到布隆过滤器
-        log.info("添加到布隆过滤器:{}",key);
-
-        orderBloomFilter.add(key);
-    }
-
 
     /**
      * 缓存空值解决缓存穿透
@@ -117,15 +96,13 @@ public class CacheClient {
         }
 
         //6.数据库命中，写入redis，返回
-        this.set(key,data,time,unit);
+        this.set(key,data,time,unit,false);
 
         return data;
     }
 
     /**
      * 逻辑过期解决缓存击穿问题
-     * 优点：线程不阻塞，性能好
-     * 缺点：一致性较差，额外内存消耗
      * @param keyPrefix key的前缀
      * @param id 进行查询的条件
      * @param type 返回值类型
@@ -175,7 +152,7 @@ public class CacheClient {
 
                 R newData = dbFallback.apply(id);
                 //缓存重建
-                this.setWithLogicalExpire(key, newData, time, unit);
+                this.set(key, newData, time, unit,true);
             });
 
             //返回过期数据
@@ -191,8 +168,7 @@ public class CacheClient {
 
     /**
      * 互斥锁解决缓存击穿问题
-     * 优点：实现简单，一致性好，没有额外的内存消耗
-     * 缺点：死锁风险，线程需要阻塞，性能较差
+     *
      * @param keyPrefix key的前缀
      * @param id 进行查询的条件
      * @param type 返回值类型
@@ -240,7 +216,7 @@ public class CacheClient {
             }
 
             //4.4 数据存在，写入redis
-            this.set(key,data,time,unit);
+            this.set(key,data,time,unit,false);
 
         } catch (InterruptedException e) {
             e.printStackTrace();
@@ -268,33 +244,41 @@ public class CacheClient {
      */
     public <R,ID> R queryWithBloomFilterUtil
     (String keyPrefix, ID id, Class<R> type, Function<ID,R> dbFallback,Long time,TimeUnit unit){
-        //拼接出key
-        String key = keyPrefix + id;
-        //根据布隆过滤器判断是否存在
-        if (orderBloomFilter.contains(key)){
-            //查询缓存
-            String valueJson = stringRedisTemplate.opsForValue().get(key);
 
-            //缓存命中，直接返回
-            if (StrUtil.isNotBlank(valueJson)){
-                return JSONUtil.toBean(valueJson,type);
-            }
+        //判断数据是否存在
+        boolean exist = redisBloomFilter.exist(Long.valueOf(id.toString()));
 
-            //未命中，查询数据库
-            R data = dbFallback.apply(id);
-
-            //数据库没命中
-            if (data == null){
-                return null;
-            }
-            //写入redis
-            set(key,data,CACHE_NULL_TTL,TimeUnit.MINUTES);
-
-            return data;
+        //布隆过滤器判断不存在
+        if (!exist){
+            return null;
         }
 
-        
-        return null;
+        //拿到前缀和id，用来拼接key
+        String key = keyPrefix + id;
+
+        //通过key查询redis缓存
+        String valueJson = stringRedisTemplate.opsForValue().get(key);
+
+        //缓存命中，直接返回
+        if (StrUtil.isNotBlank(valueJson)){
+            return JSONUtil.toBean(valueJson,type);
+        }
+
+        //未命中，查询数据库
+        R data = dbFallback.apply(id);
+
+        //不存在，写入空值
+        if (data == null){
+            stringRedisTemplate.opsForValue().set(key,"",CACHE_NULL_TTL,TimeUnit.MINUTES);
+            return null;
+        }
+        //存在写入redis
+        this.set(key,data,time,unit,false);
+        //写入布隆过滤器
+        redisBloomFilter.put(Long.valueOf(id.toString()));
+
+        //6.返回数据
+        return data;
     }
 
     private boolean tryLock(String key) {

@@ -2,6 +2,7 @@ package com.yang.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.bean.copier.CopyOptions;
+import cn.hutool.core.lang.Assert;
 import cn.hutool.core.lang.UUID;
 import cn.hutool.core.util.RandomUtil;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -10,6 +11,7 @@ import com.yang.domain.dto.Result;
 import com.yang.domain.dto.UserDTO;
 import com.yang.domain.entity.User;
 import com.yang.enums.AppHttpCodeEnum;
+import com.yang.exception.ServiceException;
 import com.yang.mapper.UserMapper;
 import com.yang.service.IUserService;
 import com.yang.utils.RegexUtils;
@@ -28,8 +30,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import static com.yang.Constants.RedisConstants.*;
-import static com.yang.Constants.SystemConstants.USER_NICK_NAME_PREFIX;
+import static com.yang.constants.RedisConstants.*;
+import static com.yang.constants.SystemConstants.USER_NICK_NAME_PREFIX;
+import static com.yang.enums.AppHttpCodeEnum.*;
 
 /**
  * <p>
@@ -48,74 +51,59 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
     @Resource
     private UserMapper userMapper;
 
-    @Override
-    public Result sendCode(String phone, HttpSession session) {
-        //1.校验手机号
-        if (RegexUtils.isPhoneInvalid(phone)){
-            //2.不符合，则返回
-            return Result.fail("手机号格式错误");
-        }
 
-        //3.符合，生成验证码
+    @Override
+    public String sendCode(String phone) {
+
+        Assert.isFalse(RegexUtils.isPhoneInvalid(phone),PHONE_CHECK_ERROR.getMsg());
+
         String code = RandomUtil.randomNumbers(6);
 
-        //5.返送验证码
         System.out.println("发送短信验证码成功，验证码："+ code);
 
-        //4.将验证码保存到redis里面
         stringRedisTemplate.opsForValue().set(LOGIN_CODE_KEY + phone,code,LOGIN_CODE_TTL, TimeUnit.MINUTES);
 
-        //6.返回验证码
-        return Result.ok(code);
+        return code;
     }
 
     @Override
-    public Result login(LoginFormDTO loginForm, HttpSession session) {
-        //1.校验手机号
+    public String login(LoginFormDTO loginForm) {
         String phone = loginForm.getPhone();
-        if (RegexUtils.isPhoneInvalid(phone)){
-            //2.不符合，则返回
-            return Result.fail(AppHttpCodeEnum.PHONE_ERROR);
-        }
-        //3.校验验证码
+
+        Assert.isFalse(RegexUtils.isPhoneInvalid(phone),PHONE_CHECK_ERROR.getMsg());
+
         String code = stringRedisTemplate.opsForValue().get(LOGIN_CODE_KEY + phone);
+
         if (code== null || !code.equals(loginForm.getCode())){
-            //4.验证码错误，返回
-            return Result.fail(AppHttpCodeEnum.COED_ERROR);
+            throw new ServiceException(COED_ERROR.getMsg());
         }
-        //5.用户是否存在
+
         User user = userMapper.findUserByPhone(phone);
 
-        //6.不存在，根据手机号创建用户
         if (user == null){
             user = createUserWithPhone(phone);
         }
-        //7.生成随机token，作为登录令牌
-        String token = UUID.randomUUID().toString(true);
-        token = LOGIN_CODE_KEY + token;
 
-        //8.将user->userDTO->map
+        String token = LOGIN_CODE_KEY + UUID.randomUUID().toString(true);
+
         UserDTO userDTO = BeanUtil.copyProperties(user, UserDTO.class);
 
-        Map<String, Object> userMap = BeanUtil.beanToMap(userDTO,
-                new HashMap<>(),
-                CopyOptions.create().
-                        setIgnoreNullValue(true).
-                        setFieldValueEditor((fieldName, fieldValue) -> fieldValue.toString())
+        Map<String, Object> userMap = BeanUtil.beanToMap(userDTO,new HashMap<>(),
+                CopyOptions
+                        .create()
+                        .setIgnoreNullValue(true)
+                        .setFieldValueEditor((fieldName, fieldValue) -> fieldValue.toString())
         );
 
-        //9.存入到redis里面,并且设置过期时间
         String tokenKey = LOGIN_USER_KEY + token;
         stringRedisTemplate.opsForHash().putAll(tokenKey,userMap);
         stringRedisTemplate.expire(tokenKey, LOGIN_USER_TTL, TimeUnit.MINUTES);
 
-        //10.返回token
-        return Result.ok(token);
+        return token;
 
     }
-
     @Override
-    public Result sign() {
+    public void sign() {
         //1.拿到要签到的用户id
         Long userId = UserHolder.getUser().getId();
 
@@ -132,12 +120,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         //5.写入到redis setBit key offset 1
         stringRedisTemplate.opsForValue().setBit(key,dayOfMonth-1,true);
 
-        //6.进行返回
-        return Result.ok();
     }
 
     @Override
-    public Result signCount() {
+    public int signCount() {
         //1.获取当前登录的用户
         Long userId = UserHolder.getUser().getId();
 
@@ -159,11 +145,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
 
         //6.判断是否签到过
         if (result == null || result.isEmpty()){
-            return Result.ok(0);
+            return 0;
         }
         Long num = result.get(0);
         if (num == null || num == 0){
-            return Result.ok(0);
+            return 0;
         }
 
         //7.有签到记录，进行统计
@@ -180,7 +166,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
             // 把数字右移一位，抛弃最后一个bit位，继续下一个bit位
             num >>>= 1;
         }
-        return Result.ok(count);
+        return count;
     }
 
     private User createUserWithPhone(String phone) {

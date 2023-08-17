@@ -8,10 +8,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
+ * <p>
  * redisson配置文件
- *
+ * </p>
  * @author yang
- * @since 2022-10-22
+ * @date 2023/6/25
  */
 @Configuration
 public class RedissonConfig {
@@ -21,6 +22,7 @@ public class RedissonConfig {
     private String port;
     @Value(value = "${spring.redis.password}")
     private String password;
+
     @Bean
     public RedissonClient redissonClient(){
         // 配置

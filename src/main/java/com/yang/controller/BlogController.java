@@ -1,21 +1,22 @@
 package com.yang.controller;
 
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.yang.annotation.AccessLimit;
+
 import com.yang.annotation.OptLogger;
 import com.yang.domain.dto.Result;
+import com.yang.domain.dto.ScrollResult;
 import com.yang.domain.dto.UserDTO;
 import com.yang.domain.entity.Blog;
+import com.yang.limit.aop.Limit;
 import com.yang.service.IBlogService;
-import com.yang.Constants.SystemConstants;
+
 import com.yang.utils.UserHolder;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import java.util.List;
-import static com.yang.Constants.OptTypeConstants.UPDATE;
+import static com.yang.constants.OptTypeConstants.UPDATE;
 
 
 /**
@@ -44,7 +45,9 @@ public class BlogController {
         // 获取登录用户
         blog.setUserId(UserHolder.getUser().getId());
         // 保存探店博文
-        return blogService.saveBlog(blog);
+        Long blogId = blogService.saveBlog(blog);
+
+        return Result.ok(blogId);
     }
 
 
@@ -55,12 +58,13 @@ public class BlogController {
      * @return 点赞的结果
      */
     @OptLogger(value = UPDATE)
+    @Limit(key = "like:")
     @PutMapping("/like/{id}")
-    @AccessLimit(seconds = 60, maxCount = 3)
     @ApiOperation(value = "博客点赞功能")
     public Result likeBlog(@PathVariable("id") Long id) {
         // 修改点赞数量
-        return blogService.likeBlog(id);
+        blogService.likeBlog(id);
+        return Result.ok();
     }
 
 
@@ -72,13 +76,7 @@ public class BlogController {
     @GetMapping("/of/me")
     @ApiOperation(value = "查询这个自己的发布的所有笔记")
     public Result queryMyBlog(@RequestParam(value = "current", defaultValue = "1") Integer current) {
-        // 获取登录用户
-        UserDTO user = UserHolder.getUser();
-        // 根据用户查询
-        Page<Blog> page = blogService.query()
-                .eq("user_id", user.getId()).page(new Page<>(current, SystemConstants.MAX_PAGE_SIZE));
-        // 获取当前页数据
-        List<Blog> records = page.getRecords();
+        List<Blog> records =  blogService.queryMyBlog(current);
         return Result.ok(records);
     }
 
@@ -90,7 +88,8 @@ public class BlogController {
     @GetMapping("/hot")
     @ApiOperation(value = "查询所有博客的发布者信息")
     public Result queryHotBlog(@RequestParam(value = "current", defaultValue = "1") Integer current) {
-        return blogService.queryHotBlog(current);
+        List<Blog> blogs = blogService.queryHotBlog(current);
+        return Result.ok(blogs);
     }
 
     /**
@@ -101,7 +100,8 @@ public class BlogController {
     @GetMapping("/{id}")
     @ApiOperation(value = "查询博客详细信息")
     public Result queryBlogById(@PathVariable("id") Long id) {
-        return blogService.queryBlogById(id);
+        Blog blog =  blogService.queryBlogById(id);
+        return Result.ok(blog);
     }
 
     /**
@@ -112,7 +112,9 @@ public class BlogController {
     @GetMapping("/likes/{id}")
     @ApiOperation(value = "查询点赞人数排行榜")
     public Result queryBlogLikes(@PathVariable("id") Long id){
-        return blogService.queryBlogLikes(id);
+        List<UserDTO> userDTos = blogService.queryBlogLikes(id);
+        return Result.ok(userDTos);
+
     }
 
 
@@ -128,7 +130,8 @@ public class BlogController {
             @RequestParam(value = "current", defaultValue = "1") Integer current,
             @RequestParam("id") Long id) {
 
-        return blogService.queryBlogByUserId(current,id);
+        List<Blog> blogs = blogService.queryBlogByUserId(current, id);
+        return Result.ok(blogs);
     }
 
     /**
@@ -141,7 +144,8 @@ public class BlogController {
     @ApiOperation(value = "关注里面展示推送的博客信息(滚动箱模式)")
     public Result queryBlogOfFollow(
             @RequestParam("lastId") Long max, @RequestParam(value = "offset", defaultValue = "0") Integer offset){
-        return blogService.queryBlogOfFollow(max, offset);
+        ScrollResult scrollResult = blogService.queryBlogOfFollow(max, offset);
+        return Result.ok(scrollResult);
     }
 
 

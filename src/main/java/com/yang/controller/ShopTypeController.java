@@ -2,6 +2,7 @@ package com.yang.controller;
 
 
 import com.yang.domain.dto.Result;
+import com.yang.domain.entity.ShopType;
 import com.yang.service.IShopTypeService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -10,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.List;
 
 /**
  * <p>
@@ -33,6 +35,7 @@ public class ShopTypeController {
     @GetMapping("list")
     @ApiOperation(value = "查看店铺列表")
     public Result queryTypeList() {
-        return typeService.queryTypeList();
+        List<ShopType> shopTypes = typeService.queryTypeList();
+        return Result.ok(shopTypes);
     }
 }

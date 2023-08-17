@@ -4,6 +4,8 @@ import com.yang.domain.dto.Result;
 import com.yang.domain.entity.Shop;
 import com.baomidou.mybatisplus.extension.service.IService;
 
+import java.util.List;
+
 
 /**
  * <p>
@@ -20,14 +22,13 @@ public interface IShopService extends IService<Shop> {
      * @param id 商铺id
      * @return 商铺详情数据
      */
-    Result queryShopById(Long id);
+    Shop queryShopById(Long id);
 
     /**
      * 修改商品信息
      * @param shop 店铺信息
-     * @return 修改结果
      */
-    Result updateShop(Shop shop);
+    void updateShop(Shop shop);
 
     /**
      * 基于Redis的GEO实现的附近店铺功能
@@ -37,6 +38,6 @@ public interface IShopService extends IService<Shop> {
      * @param y 维度
      * @return 符合要求的商户信息
      */
-    Result queryShopByType(Integer typeId, Integer current, Double x, Double y);
+    List<Shop> queryShopByType(Integer typeId, Integer current, Double x, Double y);
 
 }

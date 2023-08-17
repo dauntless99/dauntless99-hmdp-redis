@@ -4,19 +4,20 @@ import cn.hutool.core.io.FileUtil;
 import cn.hutool.core.util.StrUtil;
 import com.yang.annotation.OptLogger;
 import com.yang.domain.dto.Result;
-import com.yang.Constants.SystemConstants;
+import com.yang.constants.SystemConstants;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.annotation.Resource;
 import java.io.File;
 import java.io.IOException;
 import java.util.UUID;
 
-import static com.yang.Constants.OptTypeConstants.DELETE;
-import static com.yang.Constants.OptTypeConstants.UPLOAD;
+import static com.yang.constants.OptTypeConstants.DELETE;
+import static com.yang.constants.OptTypeConstants.UPLOAD;
 
 /**
  * <p>
@@ -31,6 +32,8 @@ import static com.yang.Constants.OptTypeConstants.UPLOAD;
 @RestController
 @RequestMapping("upload")
 public class UploadController {
+
+
     /**
      * 上传图片文件功能
      * @param image 图片

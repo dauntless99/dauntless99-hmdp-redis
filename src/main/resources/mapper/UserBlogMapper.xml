@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yang.mapper.UserBlogMapper">
+
+    <select id="findExistUserIds" resultType="java.lang.String">
+        select user_id
+        from (
+            select user_id
+            from tb_user_blog
+            where blog_id = #{blogId}
+        )  t where user_id in
+        <foreach collection="userIdList" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </select>
+
+    <insert id="insertBatch">
+        insert into tb_user_blog(user_id, blog_id, status) values 
+            <foreach collection="userBlogs" item="item" separator=",">
+                (#{item.userId}, #{item.blogId},#{item.status})
+            </foreach>
+    </insert>
+
+    <update id="updateByUserIdAndBlogId">
+        update tb_user_blog set status = #{status} where user_id = #{userId} and blog_id = #{blogId}
+    </update>
+
+    <select id="selectStatusById" resultType="java.lang.Object">
+        select status from tb_user_blog where user_id = #{userId} and blog_id = #{blogId}
+    </select>
+
+    <delete id="batchDelete">
+        delete from tb_user_blog where blog_id = #{blogId} and user_id in
+        <foreach collection="existUserIds" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </delete>
+
+</mapper>

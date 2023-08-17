@@ -2,6 +2,7 @@ package com.yang.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.yang.domain.entity.Blog;
+import com.yang.domain.entity.User;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -42,4 +43,29 @@ public interface BlogMapper extends BaseMapper<Blog> {
     List<Blog> queryBlogPages(@Param("current")  Integer current,
                               @Param("userId")   Long userId,
                               @Param("pageSize") Integer pageSize);
+
+
+    /**
+     * 查询所有博客的id
+     * @return 博客的id
+     */
+    List<Long> selectAllBlogIds();
+
+    /**
+     * 根据博客id查询博客点赞数量
+     * @param blogId 博客id
+     * @return 博客点赞数量
+     */
+    void updateLikeById(@Param("blogId") String blogId, @Param("likeCount") Integer likeCount);
+
+    /**
+     * 根据博客id查询点赞量
+     * @param blogId 博客id
+     * @return 点赞量
+     */
+    int selectLikeById(@Param("blogId") Long blogId);
+
+
+
+
 }

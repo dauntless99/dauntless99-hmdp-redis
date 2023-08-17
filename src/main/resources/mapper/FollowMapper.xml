@@ -3,7 +3,7 @@
 <mapper namespace="com.yang.mapper.FollowMapper">
 
 <select id="selectAllFollow" resultType="com.yang.domain.entity.Follow">
-    select * from tb_follow where follow_user_id = #{id};
+    select id, user_id, follow_user_id, create_time from tb_follow where follow_user_id = #{id};
     </select>
 
 <delete id="deleteFollow">
@@ -13,4 +13,15 @@
 <select id="findCount" resultType="java.lang.Integer">
     select COUNT(*) from tb_follow where user_id = #{userId} and follow_user_id = #{followUserId};
     </select>
+
+<delete id="deleteByUserId">
+    delete from tb_follow where follow_user_id = #{followUserId};
+</delete>
+
+<insert id="batchInsert">
+    insert into tb_follow (follow_user_id,user_id) values
+    <foreach collection="userIds" item="userId" separator=",">
+       (#{followUserId}, #{userId})
+    </foreach>
+</insert>
 </mapper>

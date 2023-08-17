@@ -1,4 +1,4 @@
-package com.yang.Constants;
+package com.yang.constants;
 
 /**
  * 日志操作类型常量

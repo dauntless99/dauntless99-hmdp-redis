@@ -1,8 +1,11 @@
 package com.yang.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.yang.domain.dto.UserDTO;
 import com.yang.domain.entity.User;
 import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
 
 /**
  * <p>
@@ -26,4 +29,19 @@ public interface UserMapper extends BaseMapper<User> {
      * @return 新增结果
      */
     int saveUser(User user);
+
+    /**
+     * 获取用户信息
+     * @param userId 用户id
+     * @return 用户信息
+     */
+    User getUserInFoById(@Param("userId") Long userId);
+
+
+    /**
+     * 根据id集合查询用户结合
+     * @param userIdList 用户id集合
+     * @return userDto集合
+     */
+    List<UserDTO> selectUsersById(@Param("userIdList") List<Long> userIdList);
 }

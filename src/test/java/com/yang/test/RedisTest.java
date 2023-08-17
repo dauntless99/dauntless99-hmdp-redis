@@ -1,24 +1,34 @@
 package com.yang.test;
 
 
-import cn.hutool.json.JSONUtil;
+
+import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
+import com.yang.domain.dto.UserDTO;
 import com.yang.domain.entity.Shop;
+import com.yang.domain.entity.UserBlog;
+import com.yang.job.FlushFollowDataJob;
+import com.yang.job.FlushLikeDataJob;
+import com.yang.mapper.FollowMapper;
+import com.yang.mapper.UserBlogMapper;
+import com.yang.mapper.UserMapper;
+import com.yang.service.IBlogService;
 import com.yang.service.IShopService;
+import com.yang.service.IVoucherOrderService;
+import com.yang.service.impl.VoucherOrderServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.geo.Point;
 import org.springframework.data.redis.connection.RedisGeoCommands;
 import org.springframework.data.redis.core.StringRedisTemplate;
-import redis.clients.jedis.Jedis;
-
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
+import java.util.Set;
 import java.util.stream.Collectors;
 
-import static com.yang.Constants.RedisConstants.SHOP_GEO_KEY;
+import static com.yang.constants.RedisConstants.*;
 
 @SpringBootTest
 public class RedisTest {
@@ -27,12 +37,39 @@ public class RedisTest {
     private StringRedisTemplate stringRedisTemplate;
     @Resource
     private IShopService shopService;
-
+    @Resource
+    private IBlogService blogService;
+    @Resource
+    private FlushLikeDataJob updateLikeCountJob;
+    @Resource
+    private FlushFollowDataJob flushFollowDataJob;
+    @Resource
+    private UserBlogMapper userBlogMapper;
+    @Resource
+    private FollowMapper followMapper;
+    @Resource
+    private FlushLikeDataJob flushLikeDataJob;
+    @Resource
+    private IVoucherOrderService voucherOrderServiceImpl;
+    private static final String PREFIX = BLOG_LIKED_KEY_MAP + "*";
     @Test
     void setUp() {
-        stringRedisTemplate.opsForValue().set("seckill:stock:13","98");
+        // flushLikeDataJob.flushLikeStatus2DB();
+
+        // blogService.likeBlog(24L);
+
+        // userBlogMapper.batchDelete(Lists.newArrayList(),"23");
+
+        Long orderId = voucherOrderServiceImpl.seckillVoucher(10L);
+
+        System.out.println(orderId);
+
     }
 
+    @Test
+    void test() {
+
+    }
     @Test
     void loadShopData() {
         // 1.查询店铺信息
@@ -58,6 +95,8 @@ public class RedisTest {
             stringRedisTemplate.opsForGeo().add(key, locations);
         }
     }
+
+
 
 
 }

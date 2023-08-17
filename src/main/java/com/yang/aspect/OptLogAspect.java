@@ -1,11 +1,11 @@
 package com.yang.aspect;
 
-import cn.hutool.core.lang.Assert;
+
 import com.alibaba.fastjson2.JSON;
 import com.yang.annotation.OptLogger;
 import com.yang.domain.entity.OperationLog;
-import com.yang.manager.AsyncFactory;
-import com.yang.manager.AsyncManager;
+import com.yang.asynLog.AsyncFactory;
+import com.yang.asynLog.AsyncManager;
 import com.yang.utils.IpUtils;
 import com.yang.utils.UserHolder;
 import io.swagger.annotations.Api;
@@ -19,7 +19,6 @@ import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-import org.springframework.web.multipart.MultipartFile;
 import javax.servlet.http.HttpServletRequest;
 import java.lang.reflect.Method;
 import java.time.LocalDateTime;
@@ -27,11 +26,12 @@ import java.util.Objects;
 
 
 /**
+ * <p>
  * AOP记录操作日志
- *
+ * </p>
  * @author yang
- * @date 2022/12/02 17:55
- **/
+ * @date 2023/6/25
+ */
 @Aspect
 @Component
 public class OptLogAspect {
@@ -65,53 +65,36 @@ public class OptLogAspect {
      */
     @AfterReturning(value = "optLogPointCut()", returning = "result")
     public void doAfterReturning(JoinPoint joinPoint, Object result) {
-        // 从切面织入点处通过反射机制获取织入点处的方法
+
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
-        // 获取切入点所在的方法
         Method method = signature.getMethod();
-        // 获取操作
         Api api = (Api) signature.getDeclaringType().getAnnotation(Api.class);
         ApiOperation apiOperation = method.getAnnotation(ApiOperation.class);
         OptLogger optLogger = method.getAnnotation(OptLogger.class);
-        // 获取request
         ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
         HttpServletRequest request = Objects.requireNonNull(attributes).getRequest();
-        // 日志保存到数据库
-        OperationLog operationLog = new OperationLog();
-        // 操作模块
-        operationLog.setModule(api.tags()[0]);
-        // 操作类型
-        operationLog.setType(optLogger.value());
-        // 请求URI
-        operationLog.setUri(request.getRequestURI());
-        // 获取请求的类名
         String className = joinPoint.getTarget().getClass().getName();
-        // 获取请求的方法名
         String methodName = method.getName();
         methodName = className + "." + methodName;
-        // 请求方法
-        operationLog.setName(methodName);
-        // 操作描述
-        operationLog.setDescription(apiOperation.value());
-        // 请求参数
-        operationLog.setParams(JSON.toJSONString(joinPoint.getArgs()));
-        // 请求方式
-        operationLog.setMethod(Objects.requireNonNull(request).getMethod());
-        // 返回数据
-        operationLog.setData(JSON.toJSONString(result));
-        // 请求用户ID
-        Assert.isFalse(UserHolder.getUser()==null,"用户未登录！");
-        operationLog.setUserId(UserHolder.getUser().getId());
-        // 请求用户昵称
-        operationLog.setNickname(UserHolder.getUser().getNickName());
-        // 操作ip和操作地址
         String ip = IpUtils.getIpAddress(request);
-        operationLog.setIpAddress(ip);
-        operationLog.setIpSource(IpUtils.getIpSource(ip));
-        // 执行耗时
-        operationLog.setTimes(System.currentTimeMillis() - startTime.get());
-        operationLog.setCreateTime(LocalDateTime.now());
-        // 保存到数据库
+
+        OperationLog operationLog = OperationLog
+                .builder()
+                .module(api.tags()[0])
+                .type(optLogger.value())
+                .uri(request.getRequestURI())
+                .name(methodName)
+                .description(apiOperation.value())
+                .params(JSON.toJSONString(joinPoint.getArgs()))
+                .method(Objects.requireNonNull(request).getMethod())
+                .data(JSON.toJSONString(result))
+                .userId(UserHolder.getUser().getId())
+                .nickname(UserHolder.getUser().getNickName())
+                .ipAddress(ip)
+                .ipSource(IpUtils.getIpSource(ip))
+                .times(System.currentTimeMillis() - startTime.get())
+                .createTime(LocalDateTime.now()).build();
+
         AsyncManager.getInstance().execute(AsyncFactory.recordOperation(operationLog));
     }
 }

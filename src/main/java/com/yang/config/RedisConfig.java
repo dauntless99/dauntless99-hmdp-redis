@@ -13,11 +13,12 @@ import org.springframework.data.redis.serializer.Jackson2JsonRedisSerializer;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 /**
+ * <p>
  * Redis配置
- *
+ * </p>
  * @author yang
- * @date 2022/12/02 15:40
- **/
+ * @date 2023/6/25
+ */
 @Configuration
 public class RedisConfig {
 

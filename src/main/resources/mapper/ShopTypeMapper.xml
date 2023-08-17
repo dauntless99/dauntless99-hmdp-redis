@@ -3,6 +3,6 @@
 <mapper namespace="com.yang.mapper.ShopTypeMapper">
 
     <select id="findAllShopType" resultType="com.yang.domain.entity.ShopType">
-        select * from tb_shop_type order by sort ;
+        select id, name, icon, sort, create_time, update_time from tb_shop_type order by sort ;
     </select>
 </mapper>

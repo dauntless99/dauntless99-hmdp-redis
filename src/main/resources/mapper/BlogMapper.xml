@@ -13,6 +13,32 @@
 
 
 <select id="queryBlogPages" resultType="com.yang.domain.entity.Blog">
-    select * from tb_blog where user_id = #{userId} order by liked desc LIMIT #{current},#{pageSize};
+    select id,
+           shop_id,
+           user_id,
+           title,
+           images,
+           content,
+           liked,
+           comments,
+           create_time,
+           update_time
+    from tb_blog
+    where user_id = #{userId}
+    order by liked desc LIMIT #{current},#{pageSize};
     </select>
+
+    <select id="selectAllBlogIds" resultType="java.lang.Long">
+    select id from tb_blog
+    </select>
+
+    <update id="updateLikeById">
+    update tb_blog set liked = #{likeCount} where id = #{blogId}
+    </update>
+
+<select id="selectLikeById" resultType="int">
+    select liked from tb_blog where id = #{blogId}
+    </select>
+
+
 </mapper>

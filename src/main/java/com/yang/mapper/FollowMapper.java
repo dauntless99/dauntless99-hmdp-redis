@@ -5,6 +5,7 @@ import com.yang.domain.entity.Follow;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * <p>
@@ -39,4 +40,12 @@ public interface FollowMapper extends BaseMapper<Follow> {
      * @return 关注结果
      */
     Integer findCount(@Param("userId") Long userId, @Param("followUserId") Long followUserId);
+
+    /**
+     * 根据id删除关注旧数据
+     * @param followUserId 被关注用户id
+     */
+    void deleteByUserId(@Param("followUserId") long followUserId);
+
+    void batchInsert(@Param("followUserId") long followUserId, @Param("userIds") List<Long> userIds);
 }

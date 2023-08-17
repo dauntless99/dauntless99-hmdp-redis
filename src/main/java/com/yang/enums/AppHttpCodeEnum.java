@@ -1,5 +1,8 @@
 package com.yang.enums;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
 /**
  * <p>
  * 自定义返回信息枚举类
@@ -7,11 +10,15 @@ package com.yang.enums;
  * @author yang
  * @date 2023/5/29
  */
+@Getter
+@AllArgsConstructor
 public enum AppHttpCodeEnum {
     /**
      * 博客不存在
      */
     BLOG_NULL("博客不存在"),
+
+    USER_NO_LOGIN("用户还没有登录"),
 
     ADD_BLOG_LOSER( "新增笔记失败"),
 
@@ -23,21 +30,11 @@ public enum AppHttpCodeEnum {
 
     SHOP_IS_EDIT("店铺正在修改中，请稍后重试"),
 
-    PHONE_ERROR("手机号格式错误"),
+    COED_ERROR("验证码已过期或验证码输入错误"),
 
-    COED_ERROR("验证码校验错误"),
+    ACCESS_LIMIT_REACHED("访问高峰期，请稍等！"),
 
-    STOCK_NULL("库存不足"),
-
-    ORDER_EXISTS("不能重复下单");
+    PHONE_CHECK_ERROR("手机号格式错误");
 
     final String msg;
-
-    AppHttpCodeEnum( String errorMessage){
-        this.msg = errorMessage;
-    }
-
-    public String getMsg() {
-        return msg;
-    }
 }

@@ -2,6 +2,7 @@ package com.yang.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import lombok.Builder;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -12,6 +13,7 @@ import java.time.LocalDateTime;
  * @author yang
  */
 @Data
+@Builder
 @TableName("tb_exception_log")
 public class ExceptionLog {
     /**

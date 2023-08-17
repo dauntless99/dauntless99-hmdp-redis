@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 import javax.annotation.Resource;
 import java.util.List;
 
-import static com.yang.Constants.RedisConstants.SECKILL_STOCK_KEY;
+import static com.yang.constants.RedisConstants.SECKILL_STOCK_KEY;
 
 
 /**

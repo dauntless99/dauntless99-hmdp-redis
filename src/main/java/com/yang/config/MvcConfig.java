@@ -1,21 +1,20 @@
 package com.yang.config;
 
-import com.yang.filter.AccessLimitInterceptor;
+
 import com.yang.filter.LoginInterceptor;
 import com.yang.filter.RefreshTokenInterceptor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
-
 import javax.annotation.Resource;
 
 /**
+ * <p>
  * MVC配置文件
- *
+ * </p>
  * @author yang
- * @since 2022-10-22
+ * @date 2023/6/25
  */
 @Configuration
 public class MvcConfig implements WebMvcConfigurer {
@@ -23,8 +22,6 @@ public class MvcConfig implements WebMvcConfigurer {
     @Resource
     private StringRedisTemplate stringRedisTemplate;
 
-    @Autowired
-    private AccessLimitInterceptor accessLimitInterceptor;
 
     /**
      * 添加拦截器
@@ -45,7 +42,5 @@ public class MvcConfig implements WebMvcConfigurer {
                 "/user/login"
         ).order(1);
 
-        //第三个拦截器，用于对某些操作进行限流，防止服务器崩溃
-        registry.addInterceptor(accessLimitInterceptor);
     }
 }

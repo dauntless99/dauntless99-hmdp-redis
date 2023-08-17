@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpSession;
 
-import static com.yang.Constants.OptTypeConstants.KICK;
+import static com.yang.constants.OptTypeConstants.KICK;
 
 
 /**
@@ -46,29 +46,28 @@ public class UserController {
     @Resource
     private IUserInfoService userInfoService;
 
-
     /**
      * 发送短信验证码
      * @param phone 手机号
-     * @param session session信息
      * @return 发送的验证码
      */
     @PostMapping("code")
     @ApiOperation(value = "发送短信验证码")
-    public Result sendCode(@RequestParam("phone") String phone, HttpSession session) {
-        return userService.sendCode(phone,session);
+    public Result sendCode(@RequestParam("phone") String phone) {
+        String code = userService.sendCode(phone);
+        return Result.ok(code);
     }
 
     /**
      * 用户登录功能
      * @param loginForm 封装号的短信验证码等信息
-     * @param session session信息
      * @return 返回创建的token信息
      */
     @PostMapping("/login")
     @ApiOperation(value = "用户登录")
-    public Result login(@RequestBody LoginFormDTO loginForm, HttpSession session){
-        return userService.login(loginForm,session);
+    public Result login(@RequestBody LoginFormDTO loginForm){
+        String token = userService.login(loginForm);
+        return Result.ok(token);
     }
 
     /**
@@ -79,9 +78,7 @@ public class UserController {
     @OptLogger(value = KICK)
     @ApiOperation(value = "用户登出功能")
     public Result logout(){
-
         UserHolder.removeUser();
-
         return Result.ok();
     }
 
@@ -122,15 +119,14 @@ public class UserController {
     @GetMapping("/info/{id}")
     @ApiOperation(value = "根据id查询用户详细信息")
     public Result info(@PathVariable("id") Long userId){
-        // 查询详情
         UserInfo info = userInfoService.getById(userId);
+
         if (info == null) {
-            // 没有详情，应该是第一次查看详情
             return Result.ok();
         }
         info.setCreateTime(null);
         info.setUpdateTime(null);
-        // 返回
+
         return Result.ok(info);
     }
 
@@ -141,7 +137,8 @@ public class UserController {
     @PostMapping("/sign")
     @ApiOperation(value = "用户签到功能")
     public Result sign(){
-        return userService.sign();
+        userService.sign();
+        return Result.ok();
     }
 
     /**
@@ -151,7 +148,8 @@ public class UserController {
     @GetMapping("/sign/count")
     @ApiOperation(value = "统计本月签到的天数")
     public Result signCount(){
-        return userService.signCount();
+        int count =  userService.signCount();
+        return Result.ok(count);
     }
 
 }

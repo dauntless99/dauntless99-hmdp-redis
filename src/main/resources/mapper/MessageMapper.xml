@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yang.mapper.MessageMapper">
+
+
+
+<select id="selectTooLongUnConfirmMessageList" resultType="com.yang.domain.entity.Message">
+    select id,
+           consumer_queue,
+           message_body,
+           resend_times,
+           already_dead,
+           `status`,
+           confirm_time,
+           create_time,
+           update_time
+    from tb_message
+    where consumer_queue = #{consumerQueue,jdbcType=VARCHAR} and
+          create_time = #{createEndTime,jdbcType=TIMESTAMP}
+    order by consumer_queue,create_time
+    </select>
+
+<select id="selectTooLongUnConsumeMessageList" resultType="com.yang.domain.entity.Message">
+    select  id,
+            consumer_queue,
+            message_body,
+            resend_times,
+            already_dead,
+            `status`,
+            confirm_time,
+            create_time,
+            update_time
+    from tb_message where #{sendEndTime} > confirm_time
+    ORDER BY resend_times desc
+    </select>
+
+<update id="updateMessageDead">
+    update tb_message set already_dead = 1
+    where resend_times = #{resendTimes,jdbcType=INTEGER}
+    </update>
+
+</mapper>
