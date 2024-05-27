@@ -14,13 +14,17 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.geo.Point;
 import org.springframework.data.redis.connection.RedisGeoCommands;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
 import javax.annotation.Resource;
+import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import static com.yang.constants.RedisConstants.SHOP_GEO_KEY;
@@ -34,6 +38,8 @@ public class YangApplicationTest {
     private IShopService shopService;
     @Resource
     private StringRedisTemplate stringRedisTemplate;
+    @Resource
+    private RedisTemplate<String,Integer> redisTemplate;
     @Resource
     private VoucherMapper voucherMapper;
     @Resource
@@ -76,6 +82,24 @@ public class YangApplicationTest {
         List<Blog> blogs = blogMapper.queryBlogPages(1, 2L, 5);
 
         blogs.forEach(System.out::println);
+
+    }
+    @Test
+    public void test(){
+        for (int i = 0; i < 10; i++) {
+            SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
+            String date = format.format(new Date());
+            String key = "PO"+date;
+            Integer num = redisTemplate.opsForValue().get(key);
+            if (num == null) {
+                redisTemplate.opsForValue().set(key,1,1, TimeUnit.DAYS);
+                num = redisTemplate.opsForValue().get(key);
+            }
+            String res = String.format("%04d", num);
+            String result = key + res;
+            redisTemplate.opsForValue().increment(key);
+            System.out.println(result);
+        }
 
     }
 

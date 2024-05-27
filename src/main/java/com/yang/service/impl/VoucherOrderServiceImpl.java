@@ -79,7 +79,6 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
             return SECKILL_ERROR.getCode();
         }
         Long userId = 2L;
-//        Long userId = UserHolder.getUser().getId();
 
         long orderId = redisIdWorker.nextId("order");
 
@@ -114,8 +113,17 @@ public class VoucherOrderServiceImpl extends ServiceImpl<VoucherOrderMapper, Vou
         voucherOrder.setUserId(userId);
         voucherOrder.setId(orderId);
 
+        // todo 将消息预发送和扣减库存操作绑定成一个事务
+
+        // todo 通过定时器将预发送和发送中一并发送出去
+
         // 将消息保存到DB，预发送消息
         Long messageId = messageService.addWaitSendMessage(MESSAGE_QUEUE, JSONUtil.toJsonStr(voucherOrder));
+
+
+        if (messageId == null) {
+            // 真正扣减库存
+        }
 
         // 发送消息，将消息状态改为已发送
         messageService.confirmAndSendMessage(messageId);

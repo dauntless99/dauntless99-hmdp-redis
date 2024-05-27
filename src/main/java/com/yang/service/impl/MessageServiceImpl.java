@@ -42,6 +42,7 @@ public class MessageServiceImpl extends ServiceImpl<MessageMapper,Message> imple
     @Resource
     private SnowFlake snowFlake;
 
+
     @Override
     public Long addWaitSendMessage(String consumerQueue, String messageBody) {
 

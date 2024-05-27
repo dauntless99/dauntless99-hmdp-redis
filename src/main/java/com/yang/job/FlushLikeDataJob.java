@@ -39,6 +39,7 @@ public class FlushLikeDataJob {
     private TransactionTemplate transactionTemplate;
 
     /**
+     *
      * 每天上午10点，下午2点，4点
      */
     @Scheduled(cron = "0 0 10,14,16 * * ?")
@@ -51,6 +52,7 @@ public class FlushLikeDataJob {
 
         typedTuples.forEach(tuple -> blogMapper.updateLikeById(tuple.getValue(), tuple.getScore().intValue()));
     }
+
 
     /**
      * 每月最后一日的上午10:15触发

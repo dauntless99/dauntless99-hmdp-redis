@@ -54,6 +54,7 @@ public class BlogController {
 
     /**
      * 点赞功能
+     *
      * @param id 博客的id
      * @return 点赞的结果
      */

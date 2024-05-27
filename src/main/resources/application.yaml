@@ -34,10 +34,19 @@ spring:
         acknowledge-mode: manual # auto:自动签收、manual:手动签收、none:不签收
         max-concurrency: 10 # 最大并发数
         prefetch: 1  # 限流，同一时间只能有一条数据过来
-
-
+# canal配置信息
+canal:
+  client:
+    instances:
+      example:
+        host: 127.0.0.1
+        port: 11111
   jackson:
     default-property-inclusion: non_null # JSON处理时忽略非空字段
+  couchbase:
+    env:
+      timeouts:
+        analytics:
 mybatis-plus:
   type-aliases-package: com.yang.domain.entity # 别名扫描包
 logging:

@@ -11,7 +11,6 @@ import com.yang.service.IShopService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.yang.strategy.context.CacheStrategyContext;
 import com.yang.constants.SystemConstants;
-import com.yang.utils.SpringUtils;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.data.geo.Distance;

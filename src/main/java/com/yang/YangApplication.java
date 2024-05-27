@@ -14,5 +14,4 @@ public class YangApplication {
         SpringApplication.run(YangApplication.class, args);
     }
 
-    // TODO 还差AOP的分布式锁
 }

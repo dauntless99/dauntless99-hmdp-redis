@@ -44,7 +44,6 @@ public class OrderListener {
     public void orderMessageConsumer(@Payload Message message, @Headers Map<String,Object> headers, Channel channel) {
         try {
 
-
             VoucherOrder voucherOrder = JSONUtil.toBean(message.getMessageBody(), VoucherOrder.class);
 
             boolean success = voucherOrderService.save(voucherOrder);

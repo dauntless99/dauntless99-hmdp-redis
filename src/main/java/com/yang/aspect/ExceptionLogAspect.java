@@ -6,6 +6,7 @@ import com.alibaba.fastjson2.JSON;
 import com.yang.domain.entity.ExceptionLog;
 import com.yang.asynLog.AsyncFactory;
 import com.yang.asynLog.AsyncManager;
+import com.yang.mapper.ExceptionLogMapper;
 import com.yang.utils.IpUtils;
 import com.yang.utils.UserAgentUtils;
 import io.swagger.annotations.Api;
@@ -16,6 +17,7 @@ import org.aspectj.lang.annotation.AfterThrowing;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -43,6 +45,11 @@ public class ExceptionLogAspect {
     @Pointcut("execution(* com.yang.controller..*.*(..))")
     public void exceptionLogPointCut() {
     }
+    @Autowired
+    private ExceptionLogMapper exceptionLogMapper;
+
+
+
 
     /**
      * 异常通知，只有连接点异常后才会执行
@@ -83,7 +90,11 @@ public class ExceptionLogAspect {
                 .createTime(LocalDateTime.now()).build();
 
         // 异步保存到数据库
-        AsyncManager.getInstance().execute(AsyncFactory.recordException(exceptionLog));
+        // AsyncManager.getInstance().execute(AsyncFactory.recordException(exceptionLog));
+
+        // 保存异常日志
+        exceptionLogMapper.insert(exceptionLog);
+
 
     }
 

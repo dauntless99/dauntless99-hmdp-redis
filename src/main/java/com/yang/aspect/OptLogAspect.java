@@ -6,6 +6,7 @@ import com.yang.annotation.OptLogger;
 import com.yang.domain.entity.OperationLog;
 import com.yang.asynLog.AsyncFactory;
 import com.yang.asynLog.AsyncManager;
+import com.yang.mapper.OperationLogMapper;
 import com.yang.utils.IpUtils;
 import com.yang.utils.UserHolder;
 import io.swagger.annotations.Api;
@@ -16,6 +17,7 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
@@ -41,6 +43,9 @@ public class OptLogAspect {
      */
     ThreadLocal<Long> startTime = new ThreadLocal<>();
 
+    @Autowired
+    private OperationLogMapper operationLogMapper;
+
     /**
      * 设置操作日志切入点，记录操作日志，在注解的位置切入代码
      */
@@ -59,7 +64,7 @@ public class OptLogAspect {
 
     /**
      * 连接点正常返回通知，拦截用户操作日志，正常执行完成后执行， 如果连接点抛出异常，则不会执行
-     *
+     * todo 周宇辉 3
      * @param joinPoint 切面方法的信息
      * @param result    返回结果
      */
@@ -95,6 +100,9 @@ public class OptLogAspect {
                 .times(System.currentTimeMillis() - startTime.get())
                 .createTime(LocalDateTime.now()).build();
 
-        AsyncManager.getInstance().execute(AsyncFactory.recordOperation(operationLog));
+
+        // AsyncManager.getInstance().execute(AsyncFactory.recordOperation(operationLog));
+
+        operationLogMapper.insert(operationLog);
     }
 }

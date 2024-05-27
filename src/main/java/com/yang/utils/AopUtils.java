@@ -1,4 +1,5 @@
 package com.yang.utils;
+import com.yang.async.annotation.AsyncExec;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.reflect.CodeSignature;
 import java.lang.reflect.Field;
