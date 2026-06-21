@@ -27,7 +27,11 @@ public class RedissonConfig {
     public RedissonClient redissonClient(){
         // 配置
         Config config = new Config();
-        config.useSingleServer().setAddress("redis://"+host+":"+port).setPassword(password);
+        config.useSingleServer().setAddress("redis://"+host+":"+port);
+        // 仅当密码非空时才设置密码（避免无密码Redis报 AUTH 错误）
+        if (password != null && !password.isEmpty()) {
+            config.useSingleServer().setPassword(password);
+        }
         // 创建RedissonClient对象
         return Redisson.create(config);
     }

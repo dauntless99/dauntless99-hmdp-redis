@@ -7,12 +7,12 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://127.0.0.1:3306/hmdp?allowPublicKeyRetrieval=true&useSSL=false
     username: root
-    password: root
+    password: 123456
   redis:
-    host: 47.120.2.158 #主机名
-    port: 6379 #端口
-    database: 3 # redis数据库选择（默认为0）
-    password: Yang2162325525 #密码
+    host: 127.0.0.1
+    port: 6379
+    database: 0
+    password:  # 本地Redis无密码，留空
     lettuce:
       pool:
         max-active: 10
@@ -20,20 +20,23 @@ spring:
         min-idle: 1
         time-between-eviction-runs: 10s
   rabbitmq:
-    host: 47.120.2.158 #主机名
-    port: 5672 #端口
-    virtual-host: / #虚拟主机
-    username: root #用户名
-    password: root #密码
+    host: 127.0.0.1
+    port: 5672
+    virtual-host: /
+    username: guest
+    password: guest
     connection-timeout: 15000
     publisher-confirm-type: correlated
     publisher-returns: true
     listener:
       simple:
-        concurrency: 5  # 并发数
-        acknowledge-mode: manual # auto:自动签收、manual:手动签收、none:不签收
-        max-concurrency: 10 # 最大并发数
-        prefetch: 1  # 限流，同一时间只能有一条数据过来
+        concurrency: 5
+        acknowledge-mode: manual
+        max-concurrency: 10
+        prefetch: 1
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
 # canal配置信息
 canal:
   client:
